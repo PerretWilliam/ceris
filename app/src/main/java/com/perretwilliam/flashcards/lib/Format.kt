@@ -15,8 +15,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** `choices` makes it a multiple-choice card (`back` is then an optional explanation); null for regular and cloze cards. */
-data class CardInput(val front: String, val back: String, val tags: List<String>, val choices: List<Choice>? = null)
+/**
+ * `choices` makes it a multiple-choice card (`back` is then an optional explanation); null for regular and cloze cards.
+ * `id` identifies the card inside its deck, so that merging an import updates it instead of adding a copy.
+ */
+data class CardInput(val front: String, val back: String, val tags: List<String>, val choices: List<Choice>? = null, val id: Long? = null)
 data class DeckInput(val name: String, val folder: String? = null, val cards: List<CardInput>)
 data class FolderInput(val name: String, val color: String)
 data class HistoryInput(val deck: String, val startedAt: String, val endedAt: String, val correct: Int, val wrong: Int)
@@ -30,7 +33,7 @@ data class ExchangeFile(
 enum class IssueCode {
     INVALID_JSON, ROOT_OBJECT, VERSION, DECKS_ARRAY, DECK_NAME, CARDS_ARRAY, DECK_FOLDER, FOLDERS_ARRAY,
     FOLDER_ENTRY, FRONT, BACK_TYPE, TAGS, BACK_REQUIRED, HISTORY_ARRAY, HISTORY_ENTRY, REPAIRED_BACKSLASHES,
-    RESTORED_LATEX, CHOICES_TYPE, CHOICES_COUNT, CHOICES_CORRECT,
+    RESTORED_LATEX, CHOICES_TYPE, CHOICES_COUNT, CHOICES_CORRECT, ID_TYPE, ID_DUPLICATE,
 }
 
 data class Issue(val code: IssueCode, val params: Map<String, Any> = emptyMap())
@@ -154,6 +157,7 @@ fun parseExchange(raw: String): ParseResult {
             return@deck
         }
         val cards = mutableListOf<CardInput>()
+        val ids = mutableSetOf<Long>()
         rawCards.forEachIndexed card@{ ci, c ->
             val card = c as? JsonObject ?: JsonObject(emptyMap())
             val where = mapOf("deck" to name, "card" to ci + 1)
@@ -195,7 +199,19 @@ fun parseExchange(raw: String): ParseResult {
                 errors += Issue(IssueCode.BACK_REQUIRED, where)
                 return@card
             }
-            cards += CardInput(fixedFront, fixedBack, tags.orEmpty().map { it!!.trim() }.filter { it.isNotEmpty() }, choices)
+            var id: Long? = null
+            if (card.containsKey("id")) {
+                id = card["id"].count()?.takeIf { it > 0 }?.toLong()
+                if (id == null) {
+                    errors += Issue(IssueCode.ID_TYPE, where)
+                    return@card
+                }
+                if (!ids.add(id)) {
+                    errors += Issue(IssueCode.ID_DUPLICATE, where)
+                    return@card
+                }
+            }
+            cards += CardInput(fixedFront, fixedBack, tags.orEmpty().map { it!!.trim() }.filter { it.isNotEmpty() }, choices, id)
         }
         var folder: String? = null
         if (deck.containsKey("folder")) {

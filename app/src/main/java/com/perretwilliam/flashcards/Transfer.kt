@@ -41,6 +41,8 @@ private fun issueString(code: IssueCode) = when (code) {
     IssueCode.CHOICES_TYPE -> R.string.issue_choicesType
     IssueCode.CHOICES_COUNT -> R.string.issue_choicesCount
     IssueCode.CHOICES_CORRECT -> R.string.issue_choicesCorrect
+    IssueCode.ID_TYPE -> R.string.issue_idType
+    IssueCode.ID_DUPLICATE -> R.string.issue_idDuplicate
 }
 
 private fun listIssues(tr: Translator, issues: List<Issue>): String {

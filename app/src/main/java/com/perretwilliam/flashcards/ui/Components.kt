@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row as LayoutRow
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -257,7 +258,14 @@ fun Loading() {
 /** Page with a back arrow and a title (all screens outside the bottom tabs). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailScreen(title: String, onBack: () -> Unit, tint: Color? = null, scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun DetailScreen(
+    title: String,
+    onBack: () -> Unit,
+    tint: Color? = null,
+    scroll: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val theme = LocalTheme.current
     Scaffold(
         containerColor = theme.background,
@@ -267,6 +275,7 @@ fun DetailScreen(title: String, onBack: () -> Unit, tint: Color? = null, scroll:
                 navigationIcon = {
                     IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = tint ?: theme.primary) }
                 },
+                actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = theme.background),
             )
         },

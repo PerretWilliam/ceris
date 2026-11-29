@@ -155,7 +155,7 @@
     <string name="import_importValid">Gültige Karten importieren</string>
     <string name="import_more">…und {count} weitere.</string>
     <string name="import_exists">Stapel existiert bereits</string>
-    <string name="import_existsText">Ein Stapel namens „{name}“ existiert bereits.</string>
+    <string name="import_existsText">Ein Stapel namens „{name}“ existiert bereits. Beim Zusammenführen werden Karten mit gleicher ID aktualisiert, die übrigen hinzugefügt.</string>
     <string name="import_skip">Überspringen</string>
     <string name="import_createNew">Neuen Stapel erstellen</string>
     <string name="import_merge">Zusammenführen</string>
@@ -223,4 +223,6 @@
     <string name="issue_choicesType">Stapel „{deck}“, Karte {card}: „choices“ muss eine Liste von Objekten mit nicht leerem „text“ und einem Boolean „correct“ sein.</string>
     <string name="issue_choicesCount">Stapel „{deck}“, Karte {card}: „choices“ muss {min} bis {max} Einträge enthalten.</string>
     <string name="issue_choicesCorrect">Stapel „{deck}“, Karte {card}: Mindestens eine Antwort muss „correct“: true haben.</string>
+    <string name="issue_idType">Stapel „{deck}“, Karte {card}: „id“ muss eine positive ganze Zahl sein.</string>
+    <string name="issue_idDuplicate">Stapel „{deck}“, Karte {card}: „id“ wird bereits von einer anderen Karte dieses Stapels verwendet.</string>
 </resources>

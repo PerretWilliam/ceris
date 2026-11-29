@@ -21,6 +21,7 @@ fun ExchangeFile.toJson(): String = pretty.encodeToString(
                 d.folder?.let { put("folder", it) }
                 put("cards", buildJsonArray {
                     for (c in d.cards) add(buildJsonObject {
+                        c.id?.let { put("id", it) }
                         put("front", c.front)
                         put("back", c.back)
                         put("tags", JsonArray(c.tags.map(::JsonPrimitive)))

@@ -13,7 +13,7 @@ One format for import, export and AI generation. Implemented in `app/src/main/ja
       "name": "Calculus — Chapter 2",
       "folder": "MA101",
       "cards": [
-        { "front": "Derivative of $\\ln x$?", "back": "$\\dfrac{1}{x}$ for $x>0$", "tags": ["derivatives"] },
+        { "id": 1, "front": "Derivative of $\\ln x$?", "back": "$\\dfrac{1}{x}$ for $x>0$", "tags": ["derivatives"] },
         { "front": "A primitive of $\\cos$ is {{c::$\\sin$}}.", "back": "", "tags": [] },
         {
           "front": "Which functions are even?",
@@ -44,11 +44,14 @@ One format for import, export and AI generation. Implemented in `app/src/main/ja
 | `decks[].cards[].back` | string | Required for question/answer cards. Optional for cloze cards (extra explanation). |
 | `decks[].cards[].tags` | string[] | Optional, defaults to `[]`. |
 | `decks[].cards[].choices` | object[] | Optional. Makes it a multiple-choice (MCQ) card: 2 to 8 entries `{ "text": non-empty string, "correct": boolean }` (`correct` defaults to `false`), at least one correct. Several correct entries make a "select all that apply" question. Then `back` is an optional explanation. |
+| `decks[].cards[].id` | number | Optional positive integer, unique within its deck. Identifies the card when merging (see below). |
 | `history` | array | Optional. Exported by "Full backup". Entries reference decks by name. |
 
-- **No ids** in the file: the app creates them on import (no collisions, simpler for AIs).
+- **Card ids**: the app numbers the cards of each deck in order and exports that number as `id`.
+  New cards need none. Decks, folders and history have no ids (they are matched by name).
 - **Name conflicts**: for each imported deck whose name exists, the app asks: merge, create a new
-  deck, or skip.
+  deck, or skip. Merging replaces the content of each card whose `id` is already in the deck (its
+  study stats are kept) and adds all the other cards. Cards absent from the file are left alone.
 - **Folders**: a deck's color comes from its folder. A folder named in `decks[].folder` but missing
   from `folders` gets the least used palette color. Merging into an existing deck keeps that deck's
   folder. Files without these fields (older exports) import unchanged, as unfiled decks.

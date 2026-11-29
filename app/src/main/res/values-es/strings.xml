@@ -155,7 +155,7 @@
     <string name="import_importValid">Importar tarjetas válidas</string>
     <string name="import_more">…y {count} más.</string>
     <string name="import_exists">El mazo ya existe</string>
-    <string name="import_existsText">Ya existe un mazo llamado «{name}».</string>
+    <string name="import_existsText">Ya existe un mazo llamado «{name}». Al combinar se actualizan las tarjetas con el mismo id y se añaden las demás.</string>
     <string name="import_skip">Omitir</string>
     <string name="import_createNew">Crear un mazo nuevo</string>
     <string name="import_merge">Combinar</string>
@@ -223,4 +223,6 @@
     <string name="issue_choicesType">Mazo «{deck}», tarjeta {card}: «choices» debe ser una lista de objetos con un «text» no vacío y un booleano «correct».</string>
     <string name="issue_choicesCount">Mazo «{deck}», tarjeta {card}: «choices» debe tener de {min} a {max} elementos.</string>
     <string name="issue_choicesCorrect">Mazo «{deck}», tarjeta {card}: al menos una opción debe tener «correct» en true.</string>
+    <string name="issue_idType">Mazo «{deck}», tarjeta {card}: «id» debe ser un número entero positivo.</string>
+    <string name="issue_idDuplicate">Mazo «{deck}», tarjeta {card}: «id» ya lo usa otra tarjeta de este mazo.</string>
 </resources>

@@ -52,6 +52,8 @@ data class Card(
     val tags: List<String>,
     val updatedAt: Long,
     val choices: List<Choice>? = null,
+    /** Number of the card inside its deck: the `id` of the exchange format. */
+    val exchangeId: Long,
 )
 
 data class Session(
@@ -74,7 +76,7 @@ enum class ConflictChoice { MERGE, NEW, SKIP }
 data class ImportResult(val decks: Int, val cards: Int)
 
 /** Bump on schema changes and add a step to `migrate`; never edit an existing step. */
-private const val SCHEMA_VERSION = 5
+private const val SCHEMA_VERSION = 6
 
 private fun migrate(db: SQLiteDatabase, from: Int) {
     if (from < 1) {
@@ -138,6 +140,11 @@ private fun migrate(db: SQLiteDatabase, from: Int) {
         db.execSQL("ALTER TABLE cards ADD COLUMN choices TEXT")
         db.execSQL("ALTER TABLE session_cards ADD COLUMN picked TEXT")
     }
+    if (from < 6) {
+        // Card ids of the exchange format. Existing cards are numbered in order, deck by deck.
+        db.execSQL("ALTER TABLE cards ADD COLUMN exchange_id INTEGER")
+        db.execSQL("UPDATE cards SET exchange_id = (SELECT COUNT(*) FROM cards o WHERE o.deck_id = cards.deck_id AND o.id <= cards.id)")
+    }
 }
 
 private class Helper(context: Context) : SQLiteOpenHelper(
@@ -185,19 +192,16 @@ object Db {
 
     private fun exec(sql: String, vararg args: Any?) = db.execSQL(sql, args)
 
-    private fun insert(table: String, vararg values: Pair<String, Any?>): Long =
-        db.insertOrThrow(
-            table,
-            null,
-            ContentValues().apply {
-                for ((k, v) in values) when (v) {
-                    null -> putNull(k)
-                    is Long -> put(k, v)
-                    is Int -> put(k, v)
-                    else -> put(k, v.toString())
-                }
-            },
-        )
+    private fun insert(table: String, vararg values: Pair<String, Any?>): Long = db.insertOrThrow(table, null, contentValues(*values))
+
+    private fun contentValues(vararg values: Pair<String, Any?>) = ContentValues().apply {
+        for ((k, v) in values) when (v) {
+            null -> putNull(k)
+            is Long -> put(k, v)
+            is Int -> put(k, v)
+            else -> put(k, v.toString())
+        }
+    }
 
     // --- Folders ---
 
@@ -260,12 +264,12 @@ object Db {
 
     // --- Cards ---
 
-    private const val CARD_COLS = "id, deck_id, front, back, tags, updated_at, choices"
+    private const val CARD_COLS = "id, deck_id, front, back, tags, updated_at, choices, exchange_id"
 
     private fun card(c: Cursor) = Card(
         c.getLong(0), c.getLong(1), c.getString(2), c.getString(3),
         Json.parseToJsonElement(c.getString(4)).jsonArray.map { it.jsonPrimitive.content }, c.getLong(5),
-        choicesFromJson(c.getStringOrNull(6)),
+        choicesFromJson(c.getStringOrNull(6)), c.getLong(7),
     )
 
     private fun tagsJson(tags: List<String>) = JsonArray(tags.map(::JsonPrimitive)).toString()
@@ -281,23 +285,27 @@ object Db {
 
     fun getCard(id: Long) = query("SELECT $CARD_COLS FROM cards WHERE id = ?", id, row = ::card).firstOrNull()
 
-    fun createCard(deckId: Long, c: CardInput) = write { insertCard(deckId, c) }
+    fun createCard(deckId: Long, c: CardInput) = write { insertCard(deckId, c, nextExchangeId(deckId)) }
 
-    private fun insertCard(deckId: Long, c: CardInput) {
+    // ponytail: the number of a deleted last card is given out again; store a per-deck counter if that bites.
+    private fun nextExchangeId(deckId: Long) =
+        query("SELECT COALESCE(MAX(exchange_id), 0) + 1 FROM cards WHERE deck_id = ?", deckId) { it.getLong(0) }.first()
+
+    private fun cardValues(c: CardInput, t: Long) = arrayOf(
+        "front" to c.front, "back" to c.back, "tags" to tagsJson(c.tags),
+        "choices" to c.choices?.let { choicesToJson(it).toString() }, "updated_at" to t,
+    )
+
+    private fun insertCard(deckId: Long, c: CardInput, exchangeId: Long) {
         val t = now()
-        insert(
-            "cards", "deck_id" to deckId, "front" to c.front, "back" to c.back, "tags" to tagsJson(c.tags),
-            "choices" to c.choices?.let { choicesToJson(it).toString() }, "created_at" to t, "updated_at" to t,
-        )
+        insert("cards", "deck_id" to deckId, "exchange_id" to exchangeId, "created_at" to t, *cardValues(c, t))
     }
 
-    fun updateCard(id: Long, c: CardInput) =
-        write {
-            exec(
-                "UPDATE cards SET front = ?, back = ?, tags = ?, choices = ?, updated_at = ? WHERE id = ?",
-                c.front, c.back, tagsJson(c.tags), c.choices?.let { choicesToJson(it).toString() }, now(), id,
-            )
-        }
+    /** Returns false when no card matched. Updating in place keeps the card's stats. */
+    private fun updateCards(where: String, c: CardInput, vararg args: Long) =
+        db.update("cards", contentValues(*cardValues(c, now())), where, args.map { it.toString() }.toTypedArray()) > 0
+
+    fun updateCard(id: Long, c: CardInput) = write { updateCards("id = ?", c, id) }
 
     fun deleteCard(id: Long) = write { exec("DELETE FROM cards WHERE id = ?", id) }
 
@@ -386,7 +394,12 @@ object Db {
             val folderId = if (targetId == null && deck.folder != null) ensureFolder(deck.folder) else null
             val deckId = targetId ?: insert("decks", "name" to deck.name.trim(), "created_at" to now(), "folder_id" to folderId)
             idsByName[deck.name.lowercase()] = deckId
-            deck.cards.forEach { insertCard(deckId, it) }
+            // New numbers start above both the deck's and the file's, so they can't clash with an explicit id further down.
+            var next = maxOf(nextExchangeId(deckId), (deck.cards.mapNotNull { it.id }.maxOrNull() ?: 0) + 1)
+            for (c in deck.cards) {
+                val updated = targetId != null && c.id != null && updateCards("deck_id = ? AND exchange_id = ?", c, deckId, c.id)
+                if (!updated) insertCard(deckId, c, c.id ?: next++)
+            }
             cards += deck.cards.size
         }
         for (h in data.history.orEmpty()) {
@@ -404,7 +417,7 @@ object Db {
         val folderNames = folders.associate { it.id to it.name }
         return ExchangeFile(
             decks = listDecks().map { d ->
-                DeckInput(d.name, d.folderId?.let(folderNames::get), listCards(d.id).map { CardInput(it.front, it.back, it.tags, it.choices) })
+                DeckInput(d.name, d.folderId?.let(folderNames::get), listCards(d.id).map { CardInput(it.front, it.back, it.tags, it.choices, it.exchangeId) })
             },
             folders = folders.takeIf { it.isNotEmpty() }?.map { FolderInput(it.name, it.color) },
             history = if (withHistory) {

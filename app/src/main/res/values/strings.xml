@@ -157,7 +157,7 @@
     <string name="import_importValid">Import valid cards</string>
     <string name="import_more">…and {count} more.</string>
     <string name="import_exists">Deck already exists</string>
-    <string name="import_existsText">A deck named \"{name}\" already exists.</string>
+    <string name="import_existsText">A deck named \"{name}\" already exists. Merging updates the cards with the same id and adds the others.</string>
     <string name="import_skip">Skip</string>
     <string name="import_createNew">Create new deck</string>
     <string name="import_merge">Merge</string>
@@ -225,4 +225,6 @@
     <string name="issue_choicesType">Deck \"{deck}\", card {card}: \"choices\" must be an array of objects with a non-empty \"text\" and a boolean \"correct\".</string>
     <string name="issue_choicesCount">Deck \"{deck}\", card {card}: \"choices\" needs {min} to {max} entries.</string>
     <string name="issue_choicesCorrect">Deck \"{deck}\", card {card}: at least one choice must have \"correct\": true.</string>
+    <string name="issue_idType">Deck \"{deck}\", card {card}: \"id\" must be a positive whole number.</string>
+    <string name="issue_idDuplicate">Deck \"{deck}\", card {card}: \"id\" is already used by another card of this deck.</string>
 </resources>

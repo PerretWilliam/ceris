@@ -155,7 +155,7 @@
     <string name="import_importValid">Importer les cartes valides</string>
     <string name="import_more">…et {count} autres.</string>
     <string name="import_exists">Le paquet existe déjà</string>
-    <string name="import_existsText">Un paquet nommé « {name} » existe déjà.</string>
+    <string name="import_existsText">Un paquet nommé « {name} » existe déjà. La fusion met à jour les cartes de même identifiant et ajoute les autres.</string>
     <string name="import_skip">Ignorer</string>
     <string name="import_createNew">Créer un nouveau paquet</string>
     <string name="import_merge">Fusionner</string>
@@ -223,4 +223,6 @@
     <string name="issue_choicesType">Paquet « {deck} », carte {card} : « choices » doit être un tableau d\'objets avec un « text » non vide et un booléen « correct ».</string>
     <string name="issue_choicesCount">Paquet « {deck} », carte {card} : « choices » doit contenir de {min} à {max} éléments.</string>
     <string name="issue_choicesCorrect">Paquet « {deck} », carte {card} : au moins un choix doit avoir « correct » à true.</string>
+    <string name="issue_idType">Paquet « {deck} », carte {card} : « id » doit être un nombre entier positif.</string>
+    <string name="issue_idDuplicate">Paquet « {deck} », carte {card} : « id » est déjà utilisé par une autre carte de ce paquet.</string>
 </resources>

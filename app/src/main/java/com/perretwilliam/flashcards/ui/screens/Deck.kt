@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -97,7 +98,20 @@ fun DeckScreen(nav: NavHostController, id: Long) {
         name = null
     }
 
-    DetailScreen(deck.name, { nav.popBackStack() }, tint = theme.deckColor(deck.folderColor)) {
+    val deleteDeck = {
+        scope.launchSafe(tr) {
+            if (confirm(tr(R.string.deck_deleteTitle), tr(R.string.deck_deleteMessage, "name" to deck.name), tr(R.string.common_cancel), tr(R.string.common_delete))) {
+                io { Db.deleteDeck(id) }
+                nav.popBackStack()
+            }
+        }
+        Unit
+    }
+
+    DetailScreen(
+        deck.name, { nav.popBackStack() }, tint = theme.deckColor(deck.folderColor),
+        actions = { IconButton(deleteDeck) { Icon(Ic.delete, tr(R.string.deck_delete), tint = theme.textSecondary) } },
+    ) {
         Input(name ?: deck.name, { name = it }, label = tr(R.string.deck_name), onDone = saveName)
         if (folders.isNotEmpty()) Select(
             deck.folderId ?: -1L,
@@ -132,18 +146,6 @@ fun DeckScreen(nav: NavHostController, id: Long) {
             )
         }
         if (cards.isNotEmpty()) T(tr(R.string.deck_hint), variant = TextVariant.Caption)
-        AppButton(
-            tr(R.string.deck_delete), Ic.delete,
-            {
-                scope.launchSafe(tr) {
-                    if (confirm(tr(R.string.deck_deleteTitle), tr(R.string.deck_deleteMessage, "name" to deck.name), tr(R.string.common_cancel), tr(R.string.common_delete))) {
-                        io { Db.deleteDeck(id) }
-                        nav.popBackStack()
-                    }
-                }
-            },
-            Modifier.fillMaxWidth().padding(top = Spacing.xl), ButtonVariant.Danger,
-        )
     }
 }
 

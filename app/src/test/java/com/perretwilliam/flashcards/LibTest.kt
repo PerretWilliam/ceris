@@ -299,6 +299,21 @@ class LibTest {
         assertEquals(listOf(IssueCode.CHOICES_CORRECT), codes("""{"front":"Q","choices":[{"text":"a"},{"text":"b"}]}"""))
     }
 
+    @Test fun `format - card ids import and round trip`() {
+        val r = parseCard("""{"id":7,"front":"Q","back":"A"},{"front":"new","back":"A"}""")
+        assertTrue(r.errors.isEmpty())
+        assertEquals(listOf(7L, null), r.data!!.decks[0].cards.map { it.id })
+        assertEquals(r.data, parseExchange(r.data.toJson()).data)
+    }
+
+    @Test fun `format - invalid and duplicate card ids are reported by code`() {
+        fun codes(cards: String) = parseCard(cards).errors.map { it.code }
+        for (bad in listOf("0", "-1", "1.5", "\"1\"", "null")) {
+            assertEquals(bad, listOf(IssueCode.ID_TYPE), codes("""{"id":$bad,"front":"Q","back":"A"}"""))
+        }
+        assertEquals(listOf(IssueCode.ID_DUPLICATE), codes("""{"id":1,"front":"Q","back":"A"},{"id":1,"front":"R","back":"A"}"""))
+    }
+
     @Test fun `prompt - multiple choice type describes choices`() {
         val p = buildPrompt(PromptOptions("t", "Calc", count = 5, types = CardTypes.MCQ, language = "French"))
         assertTrue(p.contains("\"choices\":[{\"text\":\"...\",\"correct\":true}"))

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/PerretWilliam/mnemo/compare/v0.9.1...v0.10.0) (2026-11-29)
+
+
+### Features
+
+* update cards by id on import and move deck delete to the top bar ([#32](https://github.com/PerretWilliam/mnemo/issues/32)) ([a49f93a](https://github.com/PerretWilliam/mnemo/commit/a49f93a469fb917b4e79a1fdbaa43e79aeca43f1))
+
 ## [0.9.1](https://github.com/PerretWilliam/mnemo/compare/v0.9.0...v0.9.1) (2026-11-25)
 
 

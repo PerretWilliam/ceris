@@ -326,6 +326,6 @@ private fun ChoiceRow(index: Int, choice: Choice, onChange: (Choice) -> Unit, on
             else T(('A' + index).toString(), variant = TextVariant.Label)
         }
         Input(choice.text, { onChange(choice.copy(text = it)) }, Modifier.weight(1f), placeholder = tr(R.string.editor_choicePlaceholder, "n" to index + 1))
-        if (onRemove != null) Icon(Ic.delete, tr(R.string.common_delete), tint = theme.textSecondary, modifier = Modifier.size(32.dp).clickable(onClick = onRemove).padding(Spacing.xs))
+        if (onRemove != null) IconButton(onRemove) { Icon(Ic.delete, tr(R.string.common_delete), tint = theme.textSecondary) }
     }
 }

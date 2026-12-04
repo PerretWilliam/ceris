@@ -189,11 +189,11 @@ private fun OptionRow(letter: String, text: String, state: OptionState, onClick:
         OptionState.Idle -> null
     }
     val shape = RoundedCornerShape(Radius.md)
-    val faded = state == OptionState.Missed
+    val missed = state == OptionState.Missed
     Row(
         Modifier.fillMaxWidth().clip(shape)
-            .background(tint?.alpha(if (faded) 0.06f else 0.14f) ?: theme.surface)
-            .border(if (tint != null) 1.5.dp else 0.5.dp, tint?.alpha(if (faded) 0.5f else 1f) ?: theme.border, shape)
+            .background(tint?.alpha(if (missed) 0.06f else 0.14f) ?: theme.surface)
+            .border(if (missed) 1.dp else if (tint != null) 1.5.dp else 0.5.dp, tint ?: theme.border, shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(Spacing.md),
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -203,7 +203,10 @@ private fun OptionRow(letter: String, text: String, state: OptionState, onClick:
             T(letter, variant = TextVariant.Label, color = tint ?: theme.textSecondary)
         }
         // Only options with Markdown or math pay for a WebView.
-        Box(Modifier.weight(1f)) { if (isPlainText(text)) T(text) else MathMarkdown(text, fontSize = 16) }
+        Column(Modifier.weight(1f)) {
+            if (isPlainText(text)) T(text) else MathMarkdown(text, fontSize = 16)
+            if (missed) T(LocalTr.current(R.string.mcq_correctAnswer), variant = TextVariant.Caption, color = theme.success)
+        }
         when (state) {
             OptionState.Correct, OptionState.Missed -> Icon(Ic.correct, null, tint = theme.success)
             OptionState.Wrong -> Icon(Ic.wrong, null, tint = theme.danger)

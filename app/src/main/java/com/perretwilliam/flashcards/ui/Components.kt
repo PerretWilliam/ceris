@@ -5,6 +5,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import com.perretwilliam.flashcards.LocalTr
+import com.perretwilliam.flashcards.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +14,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row as LayoutRow
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -36,6 +40,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -46,22 +51,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.sp
 
 enum class TextVariant { Title, Heading, Body, Caption, Label }
 
 private fun style(v: TextVariant) = when (v) {
-    TextVariant.Title -> TextStyle(fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-    TextVariant.Heading -> TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
-    TextVariant.Body -> TextStyle(fontSize = 16.sp, lineHeight = 22.sp)
-    TextVariant.Caption -> TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
-    TextVariant.Label -> TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+    TextVariant.Title -> TextStyle(fontFamily = RucheDisplay, fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
+    TextVariant.Heading -> TextStyle(fontFamily = RucheSans, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
+    TextVariant.Body -> TextStyle(fontFamily = RucheSans, fontSize = 16.sp, lineHeight = 22.sp)
+    TextVariant.Caption -> TextStyle(fontFamily = RucheSans, fontSize = 13.sp, lineHeight = 18.sp)
+    TextVariant.Label -> TextStyle(fontFamily = RucheSans, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
@@ -73,13 +80,16 @@ fun T(text: String, modifier: Modifier = Modifier, variant: TextVariant = TextVa
 
 /** Scrollable page with an optional large title (tab screens have no app bar). */
 @Composable
-fun Screen(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
+fun Screen(title: String? = null, brand: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val theme = LocalTheme.current
     Column(
         Modifier.fillMaxSize().background(theme.background).statusBarsPadding().verticalScroll(rememberScrollState()).padding(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
-        if (title != null) T(title, variant = TextVariant.Title, color = theme.primary)
+        if (title != null) {
+            val s = style(TextVariant.Title)
+            Text(title, color = theme.primary, style = if (brand) s.copy(brush = Brush.verticalGradient(BrandGradient)) else s)
+        }
         content()
     }
 }
@@ -113,7 +123,7 @@ fun AppButton(
     val bg = container ?: when (variant) { ButtonVariant.Primary -> theme.primary; ButtonVariant.Danger -> theme.danger; else -> theme.primarySoft }
     val fg = if (variant == ButtonVariant.Secondary) theme.primary else theme.onPrimary
     LayoutRow(
-        modifier.heightIn(min = 48.dp).background(bg.copy(alpha = if (enabled) 1f else 0.4f), RoundedCornerShape(Radius.md))
+        modifier.heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.4f).background(bg, RoundedCornerShape(Radius.md))
             .clickable(enabled = enabled, onClick = onClick).padding(horizontal = Spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -142,6 +152,7 @@ fun Input(
             keyboardOptions = KeyboardOptions(imeAction = if (onDone != null) androidx.compose.ui.text.input.ImeAction.Done else androidx.compose.ui.text.input.ImeAction.Default),
             keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }),
             shape = RoundedCornerShape(Radius.sm),
+            colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = LocalTheme.current.borderStrong),
         )
     }
 }
@@ -150,6 +161,7 @@ fun Input(
 @Composable
 fun ListRow(title: String, subtitle: String? = null, right: String? = null, accent: Color? = null, onClick: (() -> Unit)? = null, onPlay: (() -> Unit)? = null) {
     val theme = LocalTheme.current
+    val tr = LocalTr.current
     LayoutRow(
         Modifier.fillMaxWidth().background(theme.surface, RoundedCornerShape(Radius.md))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(Spacing.lg),
@@ -166,7 +178,7 @@ fun ListRow(title: String, subtitle: String? = null, right: String? = null, acce
                 T(right, variant = TextVariant.Label, color = c)
             }
         }
-        if (onPlay != null) Icon(Ic.study, null, tint = accent ?: theme.primary, modifier = Modifier.size(32.dp).clickable(onClick = onPlay).padding(Spacing.xs))
+        if (onPlay != null) IconButton(onPlay) { Icon(Ic.study, tr(R.string.common_study), tint = accent ?: theme.primary) }
     }
 }
 
@@ -179,7 +191,7 @@ fun <V> Segmented(value: V, options: List<Pair<V, String>>, onChange: (V) -> Uni
             val active = v == value
             Box(
                 Modifier.weight(1f).background(if (active) theme.primary else Color.Transparent, RoundedCornerShape(Radius.sm - 2.dp))
-                    .clickable { onChange(v) }.padding(vertical = Spacing.sm),
+                    .clickable { onChange(v) }.heightIn(min = 48.dp).padding(vertical = Spacing.sm),
                 contentAlignment = Alignment.Center,
             ) { T(label, variant = TextVariant.Label, color = if (active) theme.onPrimary else theme.textSecondary) }
         }
@@ -201,7 +213,11 @@ fun Toggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit, hint: S
         }
         Switch(
             checked, null, enabled = enabled,
-            colors = SwitchDefaults.colors(checkedTrackColor = theme.primary, checkedThumbColor = theme.onPrimary),
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = theme.primary, checkedThumbColor = theme.onPrimary,
+                uncheckedTrackColor = theme.muted, uncheckedThumbColor = theme.textSecondary,
+                uncheckedBorderColor = theme.borderStrong,
+            ),
         )
     }
 }
@@ -267,13 +283,14 @@ fun DetailScreen(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val theme = LocalTheme.current
+    val tr = LocalTr.current
     Scaffold(
         containerColor = theme.background,
         topBar = {
             TopAppBar(
                 title = { T(title, variant = TextVariant.Heading, color = tint ?: theme.text, maxLines = 1) },
                 navigationIcon = {
-                    IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = tint ?: theme.primary) }
+                    IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr(R.string.common_back), tint = tint ?: theme.primary) }
                 },
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = theme.background),
@@ -281,7 +298,7 @@ fun DetailScreen(
         },
     ) { pad ->
         Column(
-            Modifier.fillMaxSize().padding(pad).then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(Spacing.lg),
+            Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad).imePadding().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) { content() }
     }

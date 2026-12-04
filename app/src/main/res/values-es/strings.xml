@@ -34,12 +34,14 @@
     <string name="dash_lastStudied">Repasado el {date}</string>
     <string name="dash_neverStudied">Nunca repasado</string>
     <string name="dash_tapHint">Toca una barra para ver ese día</string>
+    <string name="dash_noReviews">Ningún repaso en los últimos 7 días.</string>
     <string name="dash_dayCorrect">{count} aciertos</string>
     <string name="dash_dayWrong">{count} fallos</string>
     <string name="dash_dayEmpty">Sin repasos ese día</string>
     <string name="decks_title">Mazos</string>
     <string name="decks_newPlaceholder">Nombre del nuevo mazo</string>
     <string name="decks_add">Añadir</string>
+    <string name="decks_new">Nuevo</string>
     <string name="decks_generateAi">Generar un mazo con IA</string>
     <string name="decks_newFolder">Nueva carpeta</string>
     <string name="decks_unfiled">Sin carpeta</string>
@@ -53,7 +55,7 @@
     <string name="deck_search">Buscar tarjetas y etiquetas</string>
     <string name="deck_noCards">Aún no hay tarjetas.</string>
     <string name="deck_noMatch">Sin resultados.</string>
-    <string name="deck_hint">Toca una tarjeta para editarla, mantén pulsado para eliminarla.</string>
+    <string name="deck_hint">Toca una tarjeta para editarla. Mantén pulsado para eliminarla, o ábrela y toca Eliminar.</string>
     <string name="deck_delete">Eliminar mazo</string>
     <string name="deck_deleteTitle">¿Eliminar el mazo?</string>
     <string name="deck_deleteMessage">Se eliminarán «{name}», sus tarjetas y su historial.</string>
@@ -67,6 +69,7 @@
     <string name="folder_deleteMessage">Se eliminará \"{name}\". Sus mazos se conservan y salen de la carpeta.</string>
     <string name="folder_missing">Esta carpeta ya no existe.</string>
     <string name="folder_study">Estudiar esta carpeta</string>
+    <string name="folder_edit">Editar la carpeta {name}</string>
     <string name="editor_title">Tarjeta</string>
     <string name="editor_newTitle">Nueva tarjeta</string>
     <string name="editor_editTitle">Editar tarjeta</string>
@@ -104,11 +107,12 @@
     <string name="settings_sessionSize">Tarjetas por sesión</string>
     <string name="settings_sessionAll">Todas las tarjetas</string>
     <string name="settings_sessionSizeHelp">Las tarjetas se eligen al azar. Las falladas o nunca estudiadas salen más a menudo que las que ya dominas.</string>
-    <string name="settings_import">Importar</string>
+    <string name="settings_data">Datos</string>
     <string name="settings_importHelp">Formato JSON: consulta el generador IA para la estructura exacta. Los errores se muestran por tarjeta.</string>
     <string name="settings_importFile">Importar un archivo JSON</string>
     <string name="settings_paste">Pegar JSON del portapapeles</string>
-    <string name="settings_export">Exportar</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_privacy">Política de privacidad</string>
     <string name="settings_exportDecks">Exportar mazos</string>
     <string name="settings_backup">Copia completa</string>
     <string name="settings_danger">Zona de peligro</string>
@@ -136,13 +140,17 @@
     <string name="ai_notes">Apuntes (opcional)</string>
     <string name="ai_notesPlaceholder">Pega aquí tus apuntes</string>
     <string name="ai_copy">Copiar prompt</string>
-    <string name="ai_share">Compartir prompt</string>
-    <string name="ai_then">Después</string>
+    <string name="ai_share">Compartir con ChatGPT / Claude</string>
     <string name="ai_thenText">Copia toda la respuesta de la IA e impórtala. Los bloques de código y el texto alrededor se ignoran.</string>
-    <string name="ai_import">Importar la respuesta</string>
-    <string name="ai_copiedTitle">Prompt copiado</string>
-    <string name="ai_copiedText">Pégalo en ChatGPT o Claude, copia la respuesta JSON y toca «Importar la respuesta».</string>
+    <string name="ai_import">Importar desde el portapapeles</string>
     <string name="ai_importFailed">Error al importar</string>
+    <string name="ai_missing">Rellena el tema y el nombre del mazo para continuar</string>
+    <string name="ai_copied">Copiado</string>
+    <string name="ai_countError">Introduce un número entre 1 y 200</string>
+    <string name="ai_options">Opciones</string>
+    <string name="ai_step3">Importa la respuesta</string>
+    <string name="ai_step2">Envíalo a la IA</string>
+    <string name="ai_step1">Describe el mazo</string>
     <string name="import_nothing">Nada que importar</string>
     <plurals name="import_problems">
         <item quantity="one">{count} problema encontrado</item>
@@ -203,6 +211,7 @@
     <string name="mcq_check">Comprobar</string>
     <string name="mcq_next">Siguiente</string>
     <string name="mcq_timeUp">Se acabó el tiempo</string>
+    <string name="mcq_correctAnswer">Respuesta correcta</string>
     <string name="mcq_explanation">Explicación</string>
     <string name="mcq_pickedVsAnswer">Tú: {picked} · Respuesta: {answer}</string>
     <string name="card_mcqBadge">Test</string>
@@ -225,4 +234,9 @@
     <string name="issue_choicesCorrect">Mazo «{deck}», tarjeta {card}: al menos una opción debe tener «correct» en true.</string>
     <string name="issue_idType">Mazo «{deck}», tarjeta {card}: «id» debe ser un número entero positivo.</string>
     <string name="issue_idDuplicate">Mazo «{deck}», tarjeta {card}: «id» ya lo usa otra tarjeta de este mazo.</string>
+    <string name="common_back">Atrás</string>
+    <string name="common_study">Estudiar</string>
+    <string name="session_leaveTitle">¿Salir de esta sesión?</string>
+    <string name="session_leaveMessage">Tus respuestas hasta ahora no se guardarán.</string>
+    <string name="session_leave">Salir</string>
 </resources>

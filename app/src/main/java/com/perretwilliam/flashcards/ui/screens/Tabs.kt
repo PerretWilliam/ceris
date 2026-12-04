@@ -1,6 +1,8 @@
 package com.perretwilliam.flashcards.ui.screens
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
@@ -8,15 +10,25 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +44,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
@@ -82,7 +97,9 @@ import java.time.format.TextStyle
 import java.util.Date
 
 private const val DAYS = 7
+private const val PRIVACY_URL = "https://william-perret.fr/privacies/mnemo"
 private val BAR_HEIGHT = 96.dp
+private val IMPORT_TYPES = arrayOf("application/json", "text/plain", "*/*")
 
 private val locale @Composable get() = LocalConfiguration.current.locales[0]!!
 
@@ -92,8 +109,13 @@ fun HomeScreen(nav: NavHostController) {
     val theme = LocalTheme.current
     val locale = locale
     val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var selected by remember { mutableIntStateOf(DAYS - 1) } // index into the days; today by default
     val data by rememberQuery { Triple(Db.listDecks(), Db.listSessions(-1), Db.listFolders()) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launchSafe(tr) { importFromUri(context, tr, uri) }
+    }
     val (decks, sessions, folders) = data ?: return Loading()
 
     val days = dailyReviews(sessions, DAYS)
@@ -106,16 +128,24 @@ fun HomeScreen(nav: NavHostController) {
     // Least recently studied folders first: that's what to review next.
     val nextUp = folders.filter { it.cardCount > 0 }.sortedBy { lastByFolder[it.id] ?: 0L }.take(3)
 
-    Screen("Mnemo") {
+    Screen("Mnemo", brand = true) {
+        if (decks.isEmpty()) Surface(tint = theme.primary) {
+            T(tr(R.string.dash_getStarted), variant = TextVariant.Heading, color = theme.primary)
+            T(tr(R.string.dash_getStartedText), variant = TextVariant.Caption)
+            AppButton(tr(R.string.dash_createDeck), Ic.add, { nav.navigate("decks") }, Modifier.fillMaxWidth())
+            AppButton(tr(R.string.ai_title), Ic.ai, { nav.navigate("ai") }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
+            AppButton(tr(R.string.settings_importFile), Ic.importFile, { picker.launch(IMPORT_TYPES) }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
+        } else {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Stat(Modifier.weight(1f), Ic.decks, tr(R.string.dash_decks), decks.size.toString(), hex("#6366F1"))
-            Stat(Modifier.weight(1f), Ic.cards, tr(R.string.dash_cards), decks.sumOf { it.cardCount }.toString(), hex("#EC4899"))
-            Stat(Modifier.weight(1f), Ic.streak, tr(R.string.dash_streak), tr(R.string.dash_streakValue, "count" to streak(sessions)), hex("#F59E0B"))
-            Stat(Modifier.weight(1f), Ic.success, tr(R.string.dash_success), rate?.let { "$it%" } ?: "–", hex("#10B981"))
+            Stat(Modifier.weight(1f), Ic.decks, tr(R.string.dash_decks), decks.size.toString(), theme.primary)
+            Stat(Modifier.weight(1f), Ic.cards, tr(R.string.dash_cards), decks.sumOf { it.cardCount }.toString(), theme.warning)
+            Stat(Modifier.weight(1f), Ic.streak, tr(R.string.dash_streak), tr(R.string.dash_streakValue, "count" to streak(sessions)), theme.textSecondary)
+            Stat(Modifier.weight(1f), Ic.success, tr(R.string.dash_success), rate?.let { "$it%" } ?: "–", theme.success)
         }
 
         Surface {
             T(tr(R.string.dash_lastDays, "count" to DAYS), variant = TextVariant.Heading)
+            if (days.all { it.count == 0 }) T(tr(R.string.dash_noReviews), variant = TextVariant.Caption) else {
             Row(Modifier.fillMaxWidth().height(BAR_HEIGHT + 40.dp), horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.Bottom) {
                 days.forEachIndexed { i, d ->
                     val active = i == selected
@@ -141,13 +171,8 @@ fun HomeScreen(nav: NavHostController) {
                 Figure(Ic.success, theme.primary, "${Math.round(day.correct * 100.0 / day.count)}%")
             }
             T(tr(R.string.dash_tapHint), variant = TextVariant.Caption)
+            }
         }
-
-        if (decks.isEmpty()) Surface(tint = theme.primary) {
-            T(tr(R.string.dash_getStarted), variant = TextVariant.Heading, color = theme.primary)
-            T(tr(R.string.dash_getStartedText), variant = TextVariant.Caption)
-            AppButton(tr(R.string.dash_createDeck), onClick = { nav.navigate("decks") }, modifier = Modifier.fillMaxWidth())
-            AppButton(tr(R.string.ai_title), onClick = { nav.navigate("ai") }, variant = ButtonVariant.Secondary, modifier = Modifier.fillMaxWidth())
         }
 
         if (nextUp.isNotEmpty()) T(tr(R.string.dash_folders), variant = TextVariant.Heading)
@@ -177,45 +202,72 @@ private fun Stat(modifier: Modifier, icon: ImageVector, label: String, value: St
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
             T(value, variant = TextVariant.Heading, color = color)
-            T(label, variant = TextVariant.Caption, maxLines = 1)
+            T(label, variant = TextVariant.Caption, color = LocalTheme.current.text, maxLines = 1) // textSecondary is < 4.5:1 on the tint
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DecksScreen(nav: NavHostController) {
     val tr = LocalTr.current
     val theme = LocalTheme.current
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val data by rememberQuery { Db.listDecks() to Db.listFolders() }
+    var menu by remember { mutableStateOf(false) }
+    var naming by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launchSafe(tr) { importFromUri(context, tr, uri) }
+    }
 
     val add = {
         if (name.isNotBlank()) scope.launchSafe(tr) {
-            val id = io { Db.createDeck(name) }
+            val id = io { Db.createDeck(name.trim()) }
+            naming = false
             name = ""
             nav.openDeck(id)
         }
         Unit
     }
 
-    Screen(tr(R.string.decks_title)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            Input(name, { name = it }, Modifier.weight(1f), placeholder = tr(R.string.decks_newPlaceholder), onDone = { add() })
-            AppButton(tr(R.string.decks_add), Ic.add, onClick = { add() }, enabled = name.isNotBlank())
-        }
-        AppButton(tr(R.string.decks_newFolder), Ic.folder, { nav.openFolder("new") }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
-        AppButton(tr(R.string.decks_generateAi), Ic.ai, { nav.navigate("ai") }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
-        val (decks, folders) = data ?: return@Screen
-        if (decks.isEmpty() && folders.isEmpty()) Empty(tr(R.string.decks_empty))
-        // Headers only make sense once folders exist; without any, the list stays flat.
-        for (section in groupByFolder(folders, decks, { it.id }, { it.folderId })) {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                if (folders.isNotEmpty()) SectionHeader(nav, section.folder, section.decks.size)
-                for (d in section.decks) ListRow(d.name, right = tr.plural(R.plurals.count_cards, d.cardCount), accent = theme.deckColor(d.folderColor), onClick = { nav.openDeck(d.id) }, onPlay = if (d.cardCount > 0) ({ nav.study(d.id) }) else null)
+    Box(Modifier.fillMaxSize()) {
+        Screen(tr(R.string.decks_title)) {
+            val (decks, folders) = data ?: return@Screen
+            if (decks.isEmpty() && folders.isEmpty()) Empty(tr(R.string.decks_empty))
+            // Headers only make sense once folders exist; without any, the list stays flat.
+            for (section in groupByFolder(folders, decks, { it.id }, { it.folderId })) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    if (folders.isNotEmpty()) SectionHeader(nav, section.folder, section.decks.size)
+                    for (d in section.decks) ListRow(d.name, right = tr.plural(R.plurals.count_cards, d.cardCount), accent = theme.deckColor(d.folderColor), onClick = { nav.openDeck(d.id) }, onPlay = if (d.cardCount > 0) ({ nav.study(d.id) }) else null)
+                }
             }
+            Spacer(Modifier.height(72.dp)) // keeps the last row clear of the button
+        }
+        FloatingActionButton(
+            { menu = true }, Modifier.align(Alignment.BottomEnd).padding(Spacing.lg),
+            containerColor = theme.primary, contentColor = theme.onPrimary,
+        ) { Icon(Ic.add, tr(R.string.decks_new)) }
+    }
+
+    if (menu) ModalBottomSheet({ menu = false }, containerColor = theme.surface) {
+        Column(Modifier.padding(horizontal = Spacing.lg).padding(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            AppButton(tr(R.string.dash_createDeck), Ic.add, { menu = false; naming = true }, Modifier.fillMaxWidth())
+            AppButton(tr(R.string.decks_newFolder), Ic.folder, { menu = false; nav.openFolder("new") }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
+            AppButton(tr(R.string.decks_generateAi), Ic.ai, { menu = false; nav.navigate("ai") }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
+            AppButton(tr(R.string.settings_importFile), Ic.importFile, { menu = false; picker.launch(IMPORT_TYPES) }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
         }
     }
+    // ask() has no text field, so the name prompt is a small dialog of its own.
+    if (naming) AlertDialog(
+        onDismissRequest = { naming = false },
+        title = { Text(tr(R.string.dash_createDeck)) },
+        text = { Input(name, { name = it }, placeholder = tr(R.string.decks_newPlaceholder), onDone = { add() }) },
+        dismissButton = { TextButton({ naming = false }) { Text(tr(R.string.common_cancel)) } },
+        confirmButton = { TextButton({ add() }, enabled = name.isNotBlank()) { Text(tr(R.string.decks_add), color = theme.primary) } },
+        containerColor = theme.surface,
+    )
 }
 
 /** Folder title with its color; tapping it opens the folder editor. `folder = null` is the unfiled section. */
@@ -224,9 +276,11 @@ private fun SectionHeader(nav: NavHostController, folder: Folder?, count: Int) {
     val tr = LocalTr.current
     val theme = LocalTheme.current
     val color = theme.deckColor(folder?.color)
-    Row(Modifier.padding(top = Spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+    val edit = folder?.let { tr(R.string.folder_edit, "name" to it.name) }
+    Row(Modifier.padding(top = Spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Row(
-            Modifier.weight(1f).then(if (folder != null) Modifier.clickable { nav.openFolder(folder.id.toString()) } else Modifier),
+            Modifier.weight(1f).heightIn(min = 48.dp)
+                .then(if (folder != null) Modifier.clickable(onClickLabel = edit) { nav.openFolder(folder.id.toString()) } else Modifier),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Icon(Ic.folder, null, tint = color, modifier = Modifier.size(20.dp))
@@ -235,7 +289,9 @@ private fun SectionHeader(nav: NavHostController, folder: Folder?, count: Int) {
             if (folder != null) Icon(Ic.edit, null, tint = theme.textSecondary, modifier = Modifier.size(18.dp))
         }
         if (folder != null && folder.cardCount > 0) {
-            Icon(Ic.study, tr(R.string.folder_study), tint = color, modifier = Modifier.size(32.dp).clickable { nav.studyFolder(folder.id) }.padding(Spacing.xs))
+            Box(Modifier.size(48.dp).clickable(onClickLabel = tr(R.string.folder_study), role = Role.Button) { nav.studyFolder(folder.id) }, contentAlignment = Alignment.Center) {
+                Icon(Ic.study, tr(R.string.folder_study), tint = color, modifier = Modifier.size(28.dp))
+            }
         }
     }
 }
@@ -315,15 +371,13 @@ fun SettingsScreen(nav: NavHostController) {
             McqOptions(mcq) { mcq = it; Prefs.mcq = it }
         }
         Surface {
-            T(tr(R.string.settings_import), variant = TextVariant.Heading)
+            T(tr(R.string.settings_data), variant = TextVariant.Heading)
             T(tr(R.string.settings_importHelp), variant = TextVariant.Caption)
-            AppButton(tr(R.string.settings_importFile), Ic.importFile, { picker.launch(arrayOf("application/json", "text/plain", "*/*")) }, Modifier.fillMaxWidth())
+            AppButton(tr(R.string.settings_importFile), Ic.importFile, { picker.launch(IMPORT_TYPES) }, Modifier.fillMaxWidth())
             AppButton(tr(R.string.settings_paste), Ic.paste, { scope.launchSafe(tr) { importFromClipboard(context, tr) } }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
             AppButton(tr(R.string.ai_title), Ic.ai, { nav.navigate("ai") }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
-        }
-        Surface {
-            T(tr(R.string.settings_export), variant = TextVariant.Heading)
-            AppButton(tr(R.string.settings_exportDecks), Ic.export, { scope.launchSafe(tr) { exportToFile(context, tr, false) } }, Modifier.fillMaxWidth())
+            HorizontalDivider(color = theme.border)
+            AppButton(tr(R.string.settings_exportDecks), Ic.export, { scope.launchSafe(tr) { exportToFile(context, tr, false) } }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
             AppButton(tr(R.string.settings_backup), Ic.save, { scope.launchSafe(tr) { exportToFile(context, tr, true) } }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
         }
         Surface(tint = theme.danger) {
@@ -331,6 +385,10 @@ fun SettingsScreen(nav: NavHostController) {
             AppButton(tr(R.string.settings_erase), Ic.delete, { erase() }, Modifier.fillMaxWidth(), ButtonVariant.Danger)
         }
         val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-        T("Mnemo · ${tr(R.string.settings_version, "version" to version)}", Modifier.fillMaxWidth(), TextVariant.Caption)
+        Surface {
+            T(tr(R.string.settings_about), variant = TextVariant.Heading)
+            AppButton(tr(R.string.settings_privacy), onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }, modifier = Modifier.fillMaxWidth(), variant = ButtonVariant.Secondary)
+            T("Mnemo · ${tr(R.string.settings_version, "version" to version)}", variant = TextVariant.Caption)
+        }
     }
 }

@@ -97,7 +97,7 @@ import java.time.format.TextStyle
 import java.util.Date
 
 private const val DAYS = 7
-private const val PRIVACY_URL = "https://perretwilliam.github.io/mnemo/privacy"
+private const val PRIVACY_URL = "https://william-perret.fr/privacies/mnemo"
 private val BAR_HEIGHT = 96.dp
 private val IMPORT_TYPES = arrayOf("application/json", "text/plain", "*/*")
 

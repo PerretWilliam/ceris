@@ -137,10 +137,10 @@ fun HomeScreen(nav: NavHostController) {
             AppButton(tr(R.string.settings_importFile), Ic.importFile, { picker.launch(IMPORT_TYPES) }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
         } else {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Stat(Modifier.weight(1f), Ic.decks, tr(R.string.dash_decks), decks.size.toString(), hex("#F0A030"))
-            Stat(Modifier.weight(1f), Ic.cards, tr(R.string.dash_cards), decks.sumOf { it.cardCount }.toString(), hex("#E86B14"))
-            Stat(Modifier.weight(1f), Ic.streak, tr(R.string.dash_streak), tr(R.string.dash_streakValue, "count" to streak(sessions)), hex("#A0672A"))
-            Stat(Modifier.weight(1f), Ic.success, tr(R.string.dash_success), rate?.let { "$it%" } ?: "–", hex("#16A34A"))
+            Stat(Modifier.weight(1f), Ic.decks, tr(R.string.dash_decks), decks.size.toString(), theme.primary)
+            Stat(Modifier.weight(1f), Ic.cards, tr(R.string.dash_cards), decks.sumOf { it.cardCount }.toString(), theme.warning)
+            Stat(Modifier.weight(1f), Ic.streak, tr(R.string.dash_streak), tr(R.string.dash_streakValue, "count" to streak(sessions)), theme.textSecondary)
+            Stat(Modifier.weight(1f), Ic.success, tr(R.string.dash_success), rate?.let { "$it%" } ?: "–", theme.success)
         }
 
         Surface {
@@ -202,7 +202,7 @@ private fun Stat(modifier: Modifier, icon: ImageVector, label: String, value: St
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(icon, null, tint = color, modifier = Modifier.size(20.dp))
             T(value, variant = TextVariant.Heading, color = color)
-            T(label, variant = TextVariant.Caption, maxLines = 1)
+            T(label, variant = TextVariant.Caption, color = LocalTheme.current.text, maxLines = 1) // textSecondary is < 4.5:1 on the tint
         }
     }
 }

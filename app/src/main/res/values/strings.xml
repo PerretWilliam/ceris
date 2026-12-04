@@ -36,12 +36,14 @@
     <string name="dash_lastStudied">Last studied {date}</string>
     <string name="dash_neverStudied">Never studied</string>
     <string name="dash_tapHint">Tap a bar to see that day</string>
+    <string name="dash_noReviews">No reviews in the last 7 days.</string>
     <string name="dash_dayCorrect">{count} correct</string>
     <string name="dash_dayWrong">{count} missed</string>
     <string name="dash_dayEmpty">No review that day</string>
     <string name="decks_title">Decks</string>
     <string name="decks_newPlaceholder">New deck name</string>
     <string name="decks_add">Add</string>
+    <string name="decks_new">New</string>
     <string name="decks_generateAi">Generate a deck with AI</string>
     <string name="decks_newFolder">New folder</string>
     <string name="decks_unfiled">No folder</string>
@@ -55,7 +57,7 @@
     <string name="deck_search">Search cards and tags</string>
     <string name="deck_noCards">No cards yet.</string>
     <string name="deck_noMatch">No match.</string>
-    <string name="deck_hint">Tap a card to edit it, long-press to delete it.</string>
+    <string name="deck_hint">Tap a card to edit it. Long-press to delete it, or open it and tap Delete.</string>
     <string name="deck_delete">Delete deck</string>
     <string name="deck_deleteTitle">Delete deck?</string>
     <string name="deck_deleteMessage">\"{name}\", its cards and its history will be deleted.</string>
@@ -69,6 +71,7 @@
     <string name="folder_deleteMessage">\"{name}\" will be deleted. Its decks are kept and move out of the folder.</string>
     <string name="folder_missing">This folder no longer exists.</string>
     <string name="folder_study">Study this folder</string>
+    <string name="folder_edit">Edit folder {name}</string>
     <string name="editor_title">Card</string>
     <string name="editor_newTitle">New card</string>
     <string name="editor_editTitle">Edit card</string>
@@ -106,11 +109,12 @@
     <string name="settings_sessionSize">Cards per session</string>
     <string name="settings_sessionAll">All cards</string>
     <string name="settings_sessionSizeHelp">Cards are drawn at random. Missed and never-studied cards come up more often than ones you know.</string>
-    <string name="settings_import">Import</string>
+    <string name="settings_data">Data</string>
     <string name="settings_importHelp">JSON format: see the AI generator for the exact structure. Errors are listed per card.</string>
     <string name="settings_importFile">Import a JSON file</string>
     <string name="settings_paste">Paste JSON from clipboard</string>
-    <string name="settings_export">Export</string>
+    <string name="settings_about">About</string>
+    <string name="settings_privacy">Privacy policy</string>
     <string name="settings_exportDecks">Export decks</string>
     <string name="settings_backup">Full backup (decks + history)</string>
     <string name="settings_danger">Danger zone</string>
@@ -138,13 +142,17 @@
     <string name="ai_notes">Course notes (optional)</string>
     <string name="ai_notesPlaceholder">Paste your notes here</string>
     <string name="ai_copy">Copy prompt</string>
-    <string name="ai_share">Share prompt</string>
-    <string name="ai_then">Then</string>
+    <string name="ai_share">Share to ChatGPT / Claude</string>
     <string name="ai_thenText">Copy the AI\'s whole answer and import it. Code fences and surrounding text are ignored.</string>
-    <string name="ai_import">Import the answer from clipboard</string>
-    <string name="ai_copiedTitle">Prompt copied</string>
-    <string name="ai_copiedText">Paste it into ChatGPT or Claude, copy the JSON answer, then tap \"Import the answer\".</string>
+    <string name="ai_import">Import from clipboard</string>
     <string name="ai_importFailed">Import failed</string>
+    <string name="ai_missing">Fill in the topic and deck name to continue</string>
+    <string name="ai_copied">Copied</string>
+    <string name="ai_countError">Enter a number between 1 and 200</string>
+    <string name="ai_options">Options</string>
+    <string name="ai_step3">Import the answer</string>
+    <string name="ai_step2">Send it to the AI</string>
+    <string name="ai_step1">Describe the deck</string>
     <string name="import_nothing">Nothing to import</string>
     <plurals name="import_problems">
         <item quantity="one">{count} problem found</item>
@@ -205,6 +213,7 @@
     <string name="mcq_check">Check</string>
     <string name="mcq_next">Next</string>
     <string name="mcq_timeUp">Time is up</string>
+    <string name="mcq_correctAnswer">Correct answer</string>
     <string name="mcq_explanation">Explanation</string>
     <string name="mcq_pickedVsAnswer">You: {picked} · Answer: {answer}</string>
     <string name="card_mcqBadge">MCQ</string>
@@ -227,4 +236,9 @@
     <string name="issue_choicesCorrect">Deck \"{deck}\", card {card}: at least one choice must have \"correct\": true.</string>
     <string name="issue_idType">Deck \"{deck}\", card {card}: \"id\" must be a positive whole number.</string>
     <string name="issue_idDuplicate">Deck \"{deck}\", card {card}: \"id\" is already used by another card of this deck.</string>
+    <string name="common_back">Back</string>
+    <string name="common_study">Study</string>
+    <string name="session_leaveTitle">Leave this session?</string>
+    <string name="session_leaveMessage">Your answers so far will not be saved.</string>
+    <string name="session_leave">Leave</string>
 </resources>

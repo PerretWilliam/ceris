@@ -22,7 +22,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -169,24 +171,27 @@ fun SessionScreen(nav: NavHostController, isFolder: Boolean, id: Long) {
         results.add(Result(card, correct, card.back))
         flipped = false
     }
-    DetailScreen(title, back, color, scroll = false) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            T("${results.size + 1} / ${cards.size}", variant = TextVariant.Label, color = color)
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Icon(Ic.tune, tr(R.string.study_options), tint = theme.textSecondary, modifier = Modifier.size(32.dp).clickable { showOptions = true }.padding(Spacing.xs))
-                Icon(
-                    Ic.delete, tr(R.string.card_deleteTitle), tint = theme.textSecondary,
-                    modifier = Modifier.size(32.dp).clickable {
-                        scope.launchSafe(tr) {
-                            if (confirm(tr(R.string.card_deleteTitle), tr(R.string.common_cannotUndo), tr(R.string.common_cancel), tr(R.string.common_delete))) {
-                                io { Db.deleteCard(card.id) }
-                                round = cards - card // the next card slides into this position
-                            }
-                        }
-                    }.padding(Spacing.xs),
-                )
-            }
+    // Answers are only saved when the session ends, so leaving midway asks first.
+    val leave = {
+        if (results.isEmpty()) nav.popBackStack()
+        else scope.launchSafe(tr) {
+            if (confirm(tr(R.string.session_leaveTitle), tr(R.string.session_leaveMessage), tr(R.string.common_cancel), tr(R.string.session_leave))) nav.popBackStack()
         }
+        Unit
+    }
+    BackHandler(results.isNotEmpty(), leave)
+    DetailScreen(title, leave, color, scroll = false, actions = {
+        T("${results.size + 1} / ${cards.size}", variant = TextVariant.Label, color = color)
+        IconButton({ showOptions = true }) { Icon(Ic.tune, tr(R.string.study_options), tint = theme.textSecondary) }
+        IconButton({
+            scope.launchSafe(tr) {
+                if (confirm(tr(R.string.card_deleteTitle), tr(R.string.common_cannotUndo), tr(R.string.common_cancel), tr(R.string.common_delete))) {
+                    io { Db.deleteCard(card.id) }
+                    round = cards - card // the next card slides into this position
+                }
+            }
+        }) { Icon(Ic.delete, tr(R.string.card_deleteTitle), tint = theme.textSecondary) }
+    }) {
         Box(Modifier.fillMaxWidth().height(6.dp).background(theme.muted, RoundedCornerShape(3.dp))) {
             Box(Modifier.fillMaxWidth(results.size / cards.size.toFloat()).fillMaxHeight().background(color, RoundedCornerShape(3.dp)))
         }

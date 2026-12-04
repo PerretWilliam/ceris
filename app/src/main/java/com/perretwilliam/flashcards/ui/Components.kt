@@ -5,6 +5,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import com.perretwilliam.flashcards.LocalTr
+import com.perretwilliam.flashcards.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +14,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row as LayoutRow
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -46,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -113,7 +118,7 @@ fun AppButton(
     val bg = container ?: when (variant) { ButtonVariant.Primary -> theme.primary; ButtonVariant.Danger -> theme.danger; else -> theme.primarySoft }
     val fg = if (variant == ButtonVariant.Secondary) theme.primary else theme.onPrimary
     LayoutRow(
-        modifier.heightIn(min = 48.dp).background(bg.copy(alpha = if (enabled) 1f else 0.4f), RoundedCornerShape(Radius.md))
+        modifier.heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.4f).background(bg, RoundedCornerShape(Radius.md))
             .clickable(enabled = enabled, onClick = onClick).padding(horizontal = Spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -150,6 +155,7 @@ fun Input(
 @Composable
 fun ListRow(title: String, subtitle: String? = null, right: String? = null, accent: Color? = null, onClick: (() -> Unit)? = null, onPlay: (() -> Unit)? = null) {
     val theme = LocalTheme.current
+    val tr = LocalTr.current
     LayoutRow(
         Modifier.fillMaxWidth().background(theme.surface, RoundedCornerShape(Radius.md))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(Spacing.lg),
@@ -166,7 +172,7 @@ fun ListRow(title: String, subtitle: String? = null, right: String? = null, acce
                 T(right, variant = TextVariant.Label, color = c)
             }
         }
-        if (onPlay != null) Icon(Ic.study, null, tint = accent ?: theme.primary, modifier = Modifier.size(32.dp).clickable(onClick = onPlay).padding(Spacing.xs))
+        if (onPlay != null) IconButton(onPlay) { Icon(Ic.study, tr(R.string.common_study), tint = accent ?: theme.primary) }
     }
 }
 
@@ -201,7 +207,11 @@ fun Toggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit, hint: S
         }
         Switch(
             checked, null, enabled = enabled,
-            colors = SwitchDefaults.colors(checkedTrackColor = theme.primary, checkedThumbColor = theme.onPrimary),
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = theme.primary, checkedThumbColor = theme.onPrimary,
+                uncheckedTrackColor = theme.textSecondary.alpha(0.25f), uncheckedThumbColor = theme.textSecondary,
+                uncheckedBorderColor = theme.textSecondary,
+            ),
         )
     }
 }
@@ -267,13 +277,14 @@ fun DetailScreen(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val theme = LocalTheme.current
+    val tr = LocalTr.current
     Scaffold(
         containerColor = theme.background,
         topBar = {
             TopAppBar(
                 title = { T(title, variant = TextVariant.Heading, color = tint ?: theme.text, maxLines = 1) },
                 navigationIcon = {
-                    IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = tint ?: theme.primary) }
+                    IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, tr(R.string.common_back), tint = tint ?: theme.primary) }
                 },
                 actions = actions,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = theme.background),
@@ -281,7 +292,7 @@ fun DetailScreen(
         },
     ) { pad ->
         Column(
-            Modifier.fillMaxSize().padding(pad).then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(Spacing.lg),
+            Modifier.fillMaxSize().padding(pad).consumeWindowInsets(pad).imePadding().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier).padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.lg),
         ) { content() }
     }

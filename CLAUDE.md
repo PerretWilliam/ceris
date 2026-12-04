@@ -9,7 +9,7 @@ Markdown + KaTeX math, cloze cards (`{{c::...}}`), swipe study sessions, JSON im
 and a prompt generator that lets ChatGPT/Claude produce decks in the app's JSON format.
 
 Stack: Kotlin · Jetpack Compose (Material 3) · navigation-compose · raw `SQLiteOpenHelper` (no ORM) ·
-Nunito font (OFL, res/font) ·
+Ruche Sans + Ruche Display fonts (OFL, res/font) ·
 WebView + marked + KaTeX (bundled in `assets/render`, offline) · kotlinx-serialization-json (parser only) ·
 Gradle (Kotlin DSL, AGP built-in Kotlin). minSdk 26.
 

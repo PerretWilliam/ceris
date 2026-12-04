@@ -40,6 +40,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -63,11 +64,11 @@ import androidx.compose.ui.unit.sp
 enum class TextVariant { Title, Heading, Body, Caption, Label }
 
 private fun style(v: TextVariant) = when (v) {
-    TextVariant.Title -> TextStyle(fontFamily = Nunito, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-    TextVariant.Heading -> TextStyle(fontFamily = Nunito, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
-    TextVariant.Body -> TextStyle(fontFamily = Nunito, fontSize = 16.sp, lineHeight = 22.sp)
-    TextVariant.Caption -> TextStyle(fontFamily = Nunito, fontSize = 13.sp, lineHeight = 18.sp)
-    TextVariant.Label -> TextStyle(fontFamily = Nunito, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+    TextVariant.Title -> TextStyle(fontFamily = RucheDisplay, fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
+    TextVariant.Heading -> TextStyle(fontFamily = RucheSans, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
+    TextVariant.Body -> TextStyle(fontFamily = RucheSans, fontSize = 16.sp, lineHeight = 22.sp)
+    TextVariant.Caption -> TextStyle(fontFamily = RucheSans, fontSize = 13.sp, lineHeight = 18.sp)
+    TextVariant.Label -> TextStyle(fontFamily = RucheSans, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
@@ -86,7 +87,7 @@ fun Screen(title: String? = null, brand: Boolean = false, content: @Composable C
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
         if (title != null) {
-            val s = style(TextVariant.Title).copy(fontWeight = FontWeight.Black)
+            val s = style(TextVariant.Title)
             Text(title, color = theme.primary, style = if (brand) s.copy(brush = Brush.verticalGradient(BrandGradient)) else s)
         }
         content()
@@ -151,6 +152,7 @@ fun Input(
             keyboardOptions = KeyboardOptions(imeAction = if (onDone != null) androidx.compose.ui.text.input.ImeAction.Done else androidx.compose.ui.text.input.ImeAction.Default),
             keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }),
             shape = RoundedCornerShape(Radius.sm),
+            colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = LocalTheme.current.borderStrong),
         )
     }
 }
@@ -189,7 +191,7 @@ fun <V> Segmented(value: V, options: List<Pair<V, String>>, onChange: (V) -> Uni
             val active = v == value
             Box(
                 Modifier.weight(1f).background(if (active) theme.primary else Color.Transparent, RoundedCornerShape(Radius.sm - 2.dp))
-                    .clickable { onChange(v) }.padding(vertical = Spacing.sm),
+                    .clickable { onChange(v) }.heightIn(min = 48.dp).padding(vertical = Spacing.sm),
                 contentAlignment = Alignment.Center,
             ) { T(label, variant = TextVariant.Label, color = if (active) theme.onPrimary else theme.textSecondary) }
         }
@@ -213,8 +215,8 @@ fun Toggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit, hint: S
             checked, null, enabled = enabled,
             colors = SwitchDefaults.colors(
                 checkedTrackColor = theme.primary, checkedThumbColor = theme.onPrimary,
-                uncheckedTrackColor = theme.textSecondary.alpha(0.25f), uncheckedThumbColor = theme.textSecondary,
-                uncheckedBorderColor = theme.textSecondary,
+                uncheckedTrackColor = theme.muted, uncheckedThumbColor = theme.textSecondary,
+                uncheckedBorderColor = theme.borderStrong,
             ),
         )
     }

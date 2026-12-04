@@ -57,16 +57,17 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.sp
 
 enum class TextVariant { Title, Heading, Body, Caption, Label }
 
 private fun style(v: TextVariant) = when (v) {
-    TextVariant.Title -> TextStyle(fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
-    TextVariant.Heading -> TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
-    TextVariant.Body -> TextStyle(fontSize = 16.sp, lineHeight = 22.sp)
-    TextVariant.Caption -> TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
-    TextVariant.Label -> TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
+    TextVariant.Title -> TextStyle(fontFamily = Nunito, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.ExtraBold)
+    TextVariant.Heading -> TextStyle(fontFamily = Nunito, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
+    TextVariant.Body -> TextStyle(fontFamily = Nunito, fontSize = 16.sp, lineHeight = 22.sp)
+    TextVariant.Caption -> TextStyle(fontFamily = Nunito, fontSize = 13.sp, lineHeight = 18.sp)
+    TextVariant.Label -> TextStyle(fontFamily = Nunito, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
 }
 
 @Composable
@@ -78,13 +79,16 @@ fun T(text: String, modifier: Modifier = Modifier, variant: TextVariant = TextVa
 
 /** Scrollable page with an optional large title (tab screens have no app bar). */
 @Composable
-fun Screen(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
+fun Screen(title: String? = null, brand: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val theme = LocalTheme.current
     Column(
         Modifier.fillMaxSize().background(theme.background).statusBarsPadding().verticalScroll(rememberScrollState()).padding(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
-        if (title != null) T(title, variant = TextVariant.Title, color = theme.primary)
+        if (title != null) {
+            val s = style(TextVariant.Title).copy(fontWeight = FontWeight.Black)
+            Text(title, color = theme.primary, style = if (brand) s.copy(brush = Brush.verticalGradient(BrandGradient)) else s)
+        }
         content()
     }
 }

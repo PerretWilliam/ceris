@@ -128,7 +128,7 @@ fun HomeScreen(nav: NavHostController) {
     // Least recently studied folders first: that's what to review next.
     val nextUp = folders.filter { it.cardCount > 0 }.sortedBy { lastByFolder[it.id] ?: 0L }.take(3)
 
-    Screen("Mnemo") {
+    Screen("Mnemo", brand = true) {
         if (decks.isEmpty()) Surface(tint = theme.primary) {
             T(tr(R.string.dash_getStarted), variant = TextVariant.Heading, color = theme.primary)
             T(tr(R.string.dash_getStartedText), variant = TextVariant.Caption)
@@ -137,10 +137,10 @@ fun HomeScreen(nav: NavHostController) {
             AppButton(tr(R.string.settings_importFile), Ic.importFile, { picker.launch(IMPORT_TYPES) }, Modifier.fillMaxWidth(), ButtonVariant.Secondary)
         } else {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Stat(Modifier.weight(1f), Ic.decks, tr(R.string.dash_decks), decks.size.toString(), hex("#6366F1"))
-            Stat(Modifier.weight(1f), Ic.cards, tr(R.string.dash_cards), decks.sumOf { it.cardCount }.toString(), hex("#EC4899"))
-            Stat(Modifier.weight(1f), Ic.streak, tr(R.string.dash_streak), tr(R.string.dash_streakValue, "count" to streak(sessions)), hex("#F59E0B"))
-            Stat(Modifier.weight(1f), Ic.success, tr(R.string.dash_success), rate?.let { "$it%" } ?: "–", hex("#10B981"))
+            Stat(Modifier.weight(1f), Ic.decks, tr(R.string.dash_decks), decks.size.toString(), hex("#F0A030"))
+            Stat(Modifier.weight(1f), Ic.cards, tr(R.string.dash_cards), decks.sumOf { it.cardCount }.toString(), hex("#E86B14"))
+            Stat(Modifier.weight(1f), Ic.streak, tr(R.string.dash_streak), tr(R.string.dash_streakValue, "count" to streak(sessions)), hex("#A0672A"))
+            Stat(Modifier.weight(1f), Ic.success, tr(R.string.dash_success), rate?.let { "$it%" } ?: "–", hex("#16A34A"))
         }
 
         Surface {

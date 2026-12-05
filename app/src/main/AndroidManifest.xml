@@ -9,7 +9,7 @@
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Mnemo">
+        android:theme="@style/Theme.Ceris">
 
         <activity
             android:name=".MainActivity"

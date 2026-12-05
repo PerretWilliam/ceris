@@ -1,6 +1,7 @@
 // Small set of themed building blocks shared by all screens (port of the former ui.tsx).
 package com.perretwilliam.flashcards.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -88,7 +89,7 @@ fun Screen(title: String? = null, brand: Boolean = false, content: @Composable C
     ) {
         if (title != null) {
             val s = style(TextVariant.Title)
-            Text(title, color = theme.primary, style = if (brand) s.copy(brush = Brush.verticalGradient(BrandGradient)) else s)
+            Text(title, color = theme.primary, style = if (brand && isSystemInDarkTheme()) s.copy(brush = Brush.verticalGradient(BrandGradient)) else s)
         }
         content()
     }

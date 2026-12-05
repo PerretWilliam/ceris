@@ -8,7 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.perretwilliam.flashcards.data.Db
 import com.perretwilliam.flashcards.data.Prefs
 import com.perretwilliam.flashcards.ui.App
-import com.perretwilliam.flashcards.ui.MnemoTheme
+import com.perretwilliam.flashcards.ui.CerisTheme
 
 // AppCompatActivity (not ComponentActivity) so AppCompatDelegate.setApplicationLocales works on every API level.
 class MainActivity : AppCompatActivity() {
@@ -18,7 +18,7 @@ class MainActivity : AppCompatActivity() {
         Db.init(this)
         Prefs.init(this)
         setContent {
-            MnemoTheme {
+            CerisTheme {
                 CompositionLocalProvider(LocalTr provides rememberTranslator()) { App() }
             }
         }

@@ -6,8 +6,8 @@ Thanks for helping! Read [CLAUDE.md](CLAUDE.md) first: it holds the project conv
 ## Setup
 
 ```bash
-git clone https://github.com/PerretWilliam/mnemo.git
-cd mnemo
+git clone https://github.com/PerretWilliam/ceris.git
+cd ceris
 ./gradlew installDebug   # debug build on a USB device or emulator (or run it from Android Studio)
 ```
 

@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mnemo"
+rootProject.name = "ceris"
 include(":app")

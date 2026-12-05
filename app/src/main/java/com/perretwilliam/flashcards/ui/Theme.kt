@@ -102,7 +102,7 @@ object Radius {
 }
 
 @Composable
-fun MnemoTheme(content: @Composable () -> Unit) {
+fun CerisTheme(content: @Composable () -> Unit) {
     val t = if (isSystemInDarkTheme()) DarkTheme else LightTheme
     val scheme = (if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()).copy(
         primary = t.primary, onPrimary = t.onPrimary, primaryContainer = t.primarySoft, onPrimaryContainer = t.primary,

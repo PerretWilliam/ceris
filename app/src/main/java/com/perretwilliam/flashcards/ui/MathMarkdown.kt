@@ -89,7 +89,7 @@ fun MathMarkdown(source: String, modifier: Modifier = Modifier, center: Boolean 
                     }
                     webChromeClient = object : WebChromeClient() {
                         override fun onConsoleMessage(m: ConsoleMessage): Boolean {
-                            m.message().removePrefix("mnemo-height:").takeIf { it != m.message() }?.toIntOrNull()?.let {
+                            m.message().removePrefix("ceris-height:").takeIf { it != m.message() }?.toIntOrNull()?.let {
                                 height = (it + 4).dp
                             }
                             return true

@@ -1,7 +1,7 @@
 // Generates every app icon / splash / store PNG from the SVG logo below.
 // Run manually after changing the logo: `node scripts/build-icons.mjs` (needs `rsvg-convert`,
 // e.g. `brew install librsvg`). Outputs are committed (res/drawable-nodpi, docs/).
-// Style: same family as the Ruche icon: honey gradient, engraved honeycomb, cream card and a bee.
+// Style: Ruche app icon family (honey squircle, engraved comb, wax); mark: a cloze card whose honey blank drips.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -70,45 +70,44 @@ function honey(x, y, w, rx = 0) {
   <g clip-path="url(#sq)">${comb(x, y, w)}<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="url(#light)"/></g>`;
 }
 
-// The mark: a cream flashcard with a bee perched on its upper right corner ("card + bee" concept).
-// Built for 48px: big card with 3 bold bars, bee = round head, 2-stripe body, one wing with a dark outline, no legs.
-const BEE = 'translate(625 345) rotate(-10) scale(1.45)';
-const CARD = 'translate(430 665) rotate(-7)';
-const bars = '<rect x="-210" y="-65" width="260" height="46" rx="23"/><rect x="-210" y="25" width="420" height="46" rx="23"/><rect x="-210" y="115" width="240" height="46" rx="23"/>';
-const wing = '<ellipse cx="14" cy="-92" rx="46" ry="82" transform="rotate(22 14 -92)"';
-const body = '<ellipse cx="0" cy="0" rx="112" ry="86"/><circle cx="-118" cy="-2" r="60"/><path d="M100 -20L162 0L100 20Z"/>';
+// The mark: a small stack of wax cards; the top one is a cloze whose honey blank overflows into one drop.
+// Drawn around (MX, MY), the centre of the whole mark, so `scale` sizes it directly.
+const MX = 512, MY = 540;
+const X = 212, Y = 350, W = 600, H = 400, R = 40; // top card
+const PX = X + 215, PW = 190, PY = Y + 172, PH = 62; // honey blank
+const DX = PX + PW - 60, DY = PY + PH - 2, DL = 80, DR = 25, DS = 18, DN = DR * 0.72; // the drop
+const card = (dy, extra = '') => `<rect x="${X}" y="${Y + dy}" width="${W}" height="${H}" rx="${R}" ${extra}/>`;
+const BACK = 'rotate(8 512 540)', MID = 'rotate(-4 512 540)';
+const back = (f) => `<g transform="${BACK}">${card(-40, f)}</g>`;
+const mid = (f) => `<g transform="${MID}">${card(-20, f)}</g>`;
+const top = (f) => card(0, f);
+const LINES = [[70, 110, 460], [70, 190, 120], [430, 190, 100], [70, 290, 200]]
+  .map(([x, y, w]) => `<rect x="${X + x}" y="${Y + y}" width="${w}" height="26" rx="13"/>`).join('');
+const DROP = `M${DX - DR - DS} ${DY - 1}C${DX - DN} ${DY} ${DX - DN} ${DY + DL * 0.35} ${DX - DN} ${DY + DL * 0.55}`
+  + `C${DX - DN} ${DY + DL * 0.75} ${DX - DR} ${DY + DL - DR * 0.6} ${DX - DR} ${DY + DL}A${DR} ${DR} 0 0 0 ${DX + DR} ${DY + DL}`
+  + `C${DX + DR} ${DY + DL - DR * 0.6} ${DX + DN} ${DY + DL * 0.75} ${DX + DN} ${DY + DL * 0.55}`
+  + `C${DX + DN} ${DY + DL * 0.35} ${DX + DN} ${DY} ${DX + DR + DS} ${DY - 1}Z`;
+const HONEY = `<rect x="${PX}" y="${PY}" width="${PW}" height="${PH}" rx="${PH / 2}"/><path d="${DROP}"/>`;
+const HG = `<linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="0" y1="${PY}" x2="0" y2="${DY + DL + DR}"><stop offset="0" stop-color="#FFC23A"/><stop offset="1" stop-color="#E26A0C"/></linearGradient>`;
+const RIM = 'fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="5"';
+const waxCard = (g) => `<g filter="url(#drop)">${g('fill="#fff"')}</g>${g('fill="url(#wax)"')}${g(RIM)}`;
+const grow = 'fill="#000" stroke="#000" stroke-width="60" stroke-linejoin="round"';
 
 function mark({ scale = 1, mono = false } = {}) {
-  const t = `transform="translate(512 512) scale(${scale}) translate(-520 -480)"`;
+  const t = `transform="translate(512 512) scale(${scale}) translate(${-MX} ${-MY})"`;
   if (mono) {
-    // Themed icon: flat card with bars cut out and a gap around the bee; bee body with stripes cut out, wing apart.
-    return `<defs><mask id="cut"><rect width="1024" height="1024" fill="#fff"/>
-      <g transform="${BEE}" fill="#000" stroke="#000" stroke-width="26" stroke-linejoin="round">${wing}/>${body}</g>
-      <g transform="${CARD}" fill="#000">${bars}</g></mask>
-    <mask id="cutb"><rect width="1024" height="1024" fill="#fff"/>
-      <g transform="${BEE}" fill="#000" stroke="#000" stroke-width="26" stroke-linejoin="round">${body}</g></mask>
-    <mask id="stripes"><rect width="1024" height="1024" fill="#fff"/>
-      <g transform="${BEE}" fill="#000"><clipPath id="bc"><ellipse cx="0" cy="0" rx="112" ry="86"/></clipPath>
-      <g clip-path="url(#bc)"><rect x="-48" y="-100" width="44" height="200"/><rect x="38" y="-100" width="44" height="200"/></g>
-      <circle cx="-134" cy="-14" r="14"/></g></mask></defs>
-    <g ${t}><g mask="url(#cut)"><rect x="-285" y="-190" width="570" height="380" rx="44" transform="translate(430 670) rotate(-7)" fill="#fff"/></g>
-      <g mask="url(#cutb)"><g transform="${BEE}" fill="#fff">${wing}/></g></g>
-      <g mask="url(#stripes)"><g transform="${BEE}" fill="#fff">${body}</g></g></g>`;
+    // Themed icon: each layer cut by the 30px-dilated silhouette of the layers above it; lines cut out of the top card.
+    const mask = (id, inner) => `<mask id="${id}"><rect x="-200" y="-200" width="1424" height="1424" fill="#fff"/>${inner}</mask>`;
+    return `<defs>${mask('mt', `<g ${grow}>${HONEY}</g><g fill="#000">${LINES}</g>`)}${mask('mm', top(grow))}${mask('mb', top(grow) + mid(grow))}</defs>
+    <g ${t}><g mask="url(#mb)">${back('fill="#fff"')}</g><g mask="url(#mm)">${mid('fill="#fff"')}</g>
+      <g mask="url(#mt)">${top('fill="#fff"')}</g><g fill="#fff">${HONEY}</g></g>`;
   }
-  return `<g ${t}>
-    <g filter="url(#drop)"><rect x="-285" y="-190" width="570" height="380" rx="44" transform="translate(430 670) rotate(-7)" fill="#fff"/></g>
-    <rect x="-285" y="-190" width="570" height="380" rx="44" transform="translate(430 670) rotate(-7)" fill="url(#wax)"/>
-    <g transform="${CARD}" fill="#C77A1C" transform-origin="0 0">${bars}</g>
-    <g transform="${BEE}">
-      <g filter="url(#drop)"><g fill="#5E2D00">${body}</g></g>
-      <g fill="#FFF3DC" stroke="#5E2D00" stroke-width="14" stroke-linejoin="round">${wing}/></g>
-      <g fill="#FFC23A" stroke="#5E2D00" stroke-width="10" stroke-linejoin="round">${body}</g>
-      <path d="M100 -20L162 0L100 20Z" fill="#5E2D00"/>
-      <clipPath id="bc"><ellipse cx="0" cy="0" rx="112" ry="86"/></clipPath>
-      <g clip-path="url(#bc)" fill="#5E2D00"><rect x="-48" y="-100" width="44" height="200"/><rect x="38" y="-100" width="44" height="200"/></g>
-      <circle cx="-118" cy="-2" r="60" fill="#5E2D00"/>
-      <circle cx="-134" cy="-14" r="14" fill="#FFEDCC"/>
-    </g>
+  return `<defs>${HG}</defs><g ${t}>
+    <g opacity="0.9">${waxCard(back)}</g>${waxCard(mid)}${waxCard(top)}
+    <g fill="#993F00" fill-opacity="0.32">${LINES}</g>
+    <g filter="url(#dropS)" fill="url(#hg)">${HONEY}</g>
+    <path d="M${PX + 26} ${PY + 17}H${PX + 92}" stroke="#FFF3C4" stroke-width="9" stroke-linecap="round" stroke-opacity="0.75"/>
+    <ellipse cx="${DX - DR * 0.35}" cy="${DY + DL - DR * 0.3}" rx="${DR * 0.22}" ry="${DR * 0.32}" transform="rotate(-25 ${DX - DR * 0.35} ${DY + DL - DR * 0.3})" fill="#FFF3C4" fill-opacity="0.75"/>
   </g>`;
 }
 
@@ -118,19 +117,19 @@ const svg = (body, size = 1024) =>
 const square = 824, inset = (1024 - square) / 2; // Ruche proportions: squircle at 80% of the canvas
 const resPath = (n) => join(out, n);
 const files = [
-  // Android adaptive icon: the launcher crops to the inner ~66%, so the mark is kept compact.
+  // Android adaptive icon: the launcher crops to the inner ~66%; at 0.76 the card corners stay inside the 66dp safe circle.
   ['ic_launcher_background.png', svg(honey(0, 0, 1024)), resPath('ic_launcher_background.png'), 1024],
-  ['ic_launcher_foreground.png', svg(mark({ scale: 0.66 })), resPath('ic_launcher_foreground.png'), 1024],
-  ['ic_launcher_monochrome.png', svg(mark({ scale: 0.66, mono: true })), resPath('ic_launcher_monochrome.png'), 1024],
+  ['ic_launcher_foreground.png', svg(mark({ scale: 0.76 })), resPath('ic_launcher_foreground.png'), 1024],
+  ['ic_launcher_monochrome.png', svg(mark({ scale: 0.76, mono: true })), resPath('ic_launcher_monochrome.png'), 1024],
   // Splash: the full honey squircle icon, sized so its corners stay inside Android 12's circular mask
   // (2/3 of the canvas), over the cream / dark `splash` color in res/values(-night)/colors.xml.
-  ['splash_icon.png', svg(honey(242, 242, 540, 540 * 0.225) + mark({ scale: 0.59 })), resPath('splash_icon.png'), 1024],
+  ['splash_icon.png', svg(honey(242, 242, 540, 540 * 0.225) + mark({ scale: 0.64 })), resPath('splash_icon.png'), 1024],
   // README logo: full squircle like the Ruche icon.
-  ['docs/logo.png', svg(honey(inset, inset, square, square * 0.225) + mark({ scale: 0.9 })), join(docs, 'logo.png'), 1024],
+  ['docs/logo.png', svg(honey(inset, inset, square, square * 0.225) + mark({ scale: 1 })), join(docs, 'logo.png'), 1024],
   // Logo Butine (the app manager) shows for this repo: it probes .github/app-icon.png first.
-  ['.github/app-icon.png', svg(honey(inset, inset, square, square * 0.225) + mark({ scale: 0.9 })), join(root, '.github', 'app-icon.png'), 512],
+  ['.github/app-icon.png', svg(honey(inset, inset, square, square * 0.225) + mark({ scale: 1 })), join(root, '.github', 'app-icon.png'), 512],
   // Play Store listing: full-bleed opaque square, Play applies its own rounding.
-  ['docs/store-icon.png', svg(honey(0, 0, 1024) + mark({ scale: 0.92 })), join(docs, 'store-icon.png'), 512],
+  ['docs/store-icon.png', svg(honey(0, 0, 1024) + mark({ scale: 1.08 })), join(docs, 'store-icon.png'), 512],
 ];
 
 for (const [name, content, dest, size] of files) {

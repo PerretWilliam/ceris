@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Placeholders use {name}; see Translator.kt. -->
 <resources>
-    <string name="app_name" translatable="false">Mnemo</string>
+    <string name="app_name" translatable="false">Ceris</string>
 
     <string name="tabs_home">Home</string>
     <string name="tabs_decks">Decks</string>

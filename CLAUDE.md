@@ -4,7 +4,7 @@ Guidance for AI agents and humans working on this repository.
 
 ## Project
 
-**Mnemo**: an offline-first, native Android flashcard app.
+**Ceris**: an offline-first, native Android flashcard app.
 Markdown + KaTeX math, cloze cards (`{{c::...}}`), swipe study sessions, JSON import/export,
 and a prompt generator that lets ChatGPT/Claude produce decks in the app's JSON format.
 

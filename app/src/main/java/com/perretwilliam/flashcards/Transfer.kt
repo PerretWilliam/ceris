@@ -102,7 +102,7 @@ suspend fun importFromClipboard(context: Context, tr: Translator): Boolean {
 suspend fun exportToFile(context: Context, tr: Translator, withHistory: Boolean) {
     val file = io {
         val dir = File(context.cacheDir, "exports").also { it.mkdirs() }
-        File(dir, "mnemo-${if (withHistory) "backup" else "decks"}-${LocalDate.now()}.json").also {
+        File(dir, "ceris-${if (withHistory) "backup" else "decks"}-${LocalDate.now()}.json").also {
             it.writeText(Db.exportExchange(withHistory).toJson())
         }
     }

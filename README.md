@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/logo.png" alt="Mnemo logo" width="120">
+  <img src="docs/logo.png" alt="Ceris logo" width="120">
 </p>
 
-<h1 align="center">Mnemo</h1>
+<h1 align="center">Ceris</h1>
 
-[![CI](https://github.com/PerretWilliam/mnemo/actions/workflows/ci.yml/badge.svg)](https://github.com/PerretWilliam/mnemo/actions/workflows/ci.yml)
+[![CI](https://github.com/PerretWilliam/ceris/actions/workflows/ci.yml/badge.svg)](https://github.com/PerretWilliam/ceris/actions/workflows/ci.yml)
 
-**Mnemo** is an offline flashcard app, native Android (Kotlin + Jetpack Compose).
+**Ceris** is an offline flashcard app, native Android (Kotlin + Jetpack Compose).
 Write cards in **Markdown with LaTeX math**, make **cloze** (fill-in-the-blank) cards, study them
 with **swipe gestures**, and let ChatGPT or Claude **generate whole decks** for you.
 

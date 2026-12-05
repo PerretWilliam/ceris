@@ -97,7 +97,7 @@ import java.time.format.TextStyle
 import java.util.Date
 
 private const val DAYS = 7
-private const val PRIVACY_URL = "https://william-perret.fr/privacies/mnemo"
+private const val PRIVACY_URL = "https://william-perret.fr/privacies/ceris"
 private val BAR_HEIGHT = 96.dp
 private val IMPORT_TYPES = arrayOf("application/json", "text/plain", "*/*")
 
@@ -128,7 +128,7 @@ fun HomeScreen(nav: NavHostController) {
     // Least recently studied folders first: that's what to review next.
     val nextUp = folders.filter { it.cardCount > 0 }.sortedBy { lastByFolder[it.id] ?: 0L }.take(3)
 
-    Screen("Mnemo", brand = true) {
+    Screen("Ceris", brand = true) {
         if (decks.isEmpty()) Surface(tint = theme.primary) {
             T(tr(R.string.dash_getStarted), variant = TextVariant.Heading, color = theme.primary)
             T(tr(R.string.dash_getStartedText), variant = TextVariant.Caption)
@@ -388,7 +388,7 @@ fun SettingsScreen(nav: NavHostController) {
         Surface {
             T(tr(R.string.settings_about), variant = TextVariant.Heading)
             AppButton(tr(R.string.settings_privacy), onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }, modifier = Modifier.fillMaxWidth(), variant = ButtonVariant.Secondary)
-            T("Mnemo · ${tr(R.string.settings_version, "version" to version)}", variant = TextVariant.Caption)
+            T("Ceris · ${tr(R.string.settings_version, "version" to version)}", variant = TextVariant.Caption)
         }
     }
 }

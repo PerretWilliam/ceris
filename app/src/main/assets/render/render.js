@@ -14,6 +14,6 @@ html = html.replace(/@@MATH(\d+)@@/g, (m, i) => {
 const root = document.getElementById('root');
 root.innerHTML = html;
 // The app reads the height from the console (WebChromeClient.onConsoleMessage): no JS bridge needed.
-const post = () => console.log('mnemo-height:' + Math.ceil(root.getBoundingClientRect().height));
+const post = () => console.log('ceris-height:' + Math.ceil(root.getBoundingClientRect().height));
 new ResizeObserver(post).observe(root);
 post();

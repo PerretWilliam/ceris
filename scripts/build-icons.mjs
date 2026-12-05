@@ -127,6 +127,8 @@ const files = [
   ['splash_icon.png', svg(honey(242, 242, 540, 540 * 0.225) + mark({ scale: 0.59 })), resPath('splash_icon.png'), 1024],
   // README logo: full squircle like the Ruche icon.
   ['docs/logo.png', svg(honey(inset, inset, square, square * 0.225) + mark({ scale: 0.9 })), join(docs, 'logo.png'), 1024],
+  // Logo Butine (the app manager) shows for this repo: it probes .github/app-icon.png first.
+  ['.github/app-icon.png', svg(honey(inset, inset, square, square * 0.225) + mark({ scale: 0.9 })), join(root, '.github', 'app-icon.png'), 512],
   // Play Store listing: full-bleed opaque square, Play applies its own rounding.
   ['docs/store-icon.png', svg(honey(0, 0, 1024) + mark({ scale: 0.92 })), join(docs, 'store-icon.png'), 512],
 ];

@@ -1,7 +1,7 @@
 // Generates every app icon / splash / store PNG from the SVG logo below.
 // Run manually after changing the logo: `node scripts/build-icons.mjs` (needs `rsvg-convert`,
 // e.g. `brew install librsvg`). Outputs are committed (res/drawable-nodpi, docs/).
-// Style: same family as the Ruche icon: honey gradient, engraved honeycomb, dark amber wax seal and cream stamp.
+// Style: same family as the Ruche icon: honey gradient, engraved honeycomb, cream card and a bee.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -70,49 +70,45 @@ function honey(x, y, w, rx = 0) {
   <g clip-path="url(#sq)">${comb(x, y, w)}<rect x="${x}" y="${y}" width="${w}" height="${w}" fill="url(#light)"/></g>`;
 }
 
-// The mark: a dark amber wax seal imprinted with a card, and a cream stamp lifting off at the upper right.
-// Concept coordinates (seal centred on 512,580), re-centred on the canvas; `scale` shrinks it for safe zones.
-// Few large lobes and a big card keep the imprint readable at 48px (the concept used 7 small lobes).
-const SEAL = { x: 512, y: 580 };
-const blob = (() => {
-  const pts = [];
-  for (let i = 0; i < 180; i++) {
-    const a = (i / 180) * 2 * Math.PI;
-    const rad = 252 + 14 * Math.sin(5 * a + 0.6) + 8 * Math.sin(3 * a + 1);
-    pts.push(`${(SEAL.x + rad * Math.cos(a)).toFixed(1)} ${(SEAL.y + rad * Math.sin(a)).toFixed(1)}`);
-  }
-  return 'M' + pts.join('L') + 'Z';
-})();
-// Card with a folded corner, ~25% bigger than the concept's.
-const imprint = 'M-92 -122H58Q92 -122 92 -88V38L0 122H-58Q-92 122 -92 88V-88Q-92 -122 -58 -122Z';
-const fold = 'M92 38L0 122V68Q0 38 30 38Z';
-const stamp = '<rect x="-120" y="44" width="240" height="56" rx="16"/><rect x="-40" y="-70" width="80" height="120" rx="22"/><circle cx="0" cy="-96" r="62"/>';
-const stampT = 'translate(728 286) rotate(22)', imprintT = `translate(${SEAL.x} ${SEAL.y}) rotate(-8)`;
+// The mark: a cream flashcard with a bee perched on its upper right corner ("card + bee" concept).
+// Built for 48px: big card with 3 bold bars, bee = round head, 2-stripe body, one wing with a dark outline, no legs.
+const BEE = 'translate(625 345) rotate(-10) scale(1.45)';
+const CARD = 'translate(430 665) rotate(-7)';
+const bars = '<rect x="-210" y="-65" width="260" height="46" rx="23"/><rect x="-210" y="25" width="420" height="46" rx="23"/><rect x="-210" y="115" width="240" height="46" rx="23"/>';
+const wing = '<ellipse cx="14" cy="-92" rx="46" ry="82" transform="rotate(22 14 -92)"';
+const body = '<ellipse cx="0" cy="0" rx="112" ry="86"/><circle cx="-118" cy="-2" r="60"/><path d="M100 -20L162 0L100 20Z"/>';
 
 function mark({ scale = 1, mono = false } = {}) {
-  const t = `transform="translate(512 512) scale(${scale}) translate(-561 -527)"`;
+  const t = `transform="translate(512 512) scale(${scale}) translate(-520 -480)"`;
   if (mono) {
-    // Themed icon: flat seal with the card and a gap around the stamp cut out, solid stamp.
+    // Themed icon: flat card with bars cut out and a gap around the bee; bee body with stripes cut out, wing apart.
     return `<defs><mask id="cut"><rect width="1024" height="1024" fill="#fff"/>
-      <g transform="${stampT}" fill="#000" stroke="#000" stroke-width="34" stroke-linejoin="round">${stamp}</g>
-      <g transform="${imprintT}"><path d="${imprint}" fill="#000"/></g></mask></defs>
-    <g ${t}><g mask="url(#cut)"><path d="${blob}" fill="#fff"/></g>
-      <g transform="${stampT}" fill="#fff">${stamp}</g></g>`;
+      <g transform="${BEE}" fill="#000" stroke="#000" stroke-width="26" stroke-linejoin="round">${wing}/>${body}</g>
+      <g transform="${CARD}" fill="#000">${bars}</g></mask>
+    <mask id="cutb"><rect width="1024" height="1024" fill="#fff"/>
+      <g transform="${BEE}" fill="#000" stroke="#000" stroke-width="26" stroke-linejoin="round">${body}</g></mask>
+    <mask id="stripes"><rect width="1024" height="1024" fill="#fff"/>
+      <g transform="${BEE}" fill="#000"><clipPath id="bc"><ellipse cx="0" cy="0" rx="112" ry="86"/></clipPath>
+      <g clip-path="url(#bc)"><rect x="-48" y="-100" width="44" height="200"/><rect x="38" y="-100" width="44" height="200"/></g>
+      <circle cx="-134" cy="-14" r="14"/></g></mask></defs>
+    <g ${t}><g mask="url(#cut)"><rect x="-285" y="-190" width="570" height="380" rx="44" transform="translate(430 670) rotate(-7)" fill="#fff"/></g>
+      <g mask="url(#cutb)"><g transform="${BEE}" fill="#fff">${wing}/></g></g>
+      <g mask="url(#stripes)"><g transform="${BEE}" fill="#fff">${body}</g></g></g>`;
   }
   return `<g ${t}>
-    <g filter="url(#drop)"><path d="${blob}" fill="#7A3E02"/></g>
-    <path d="${blob}" fill="url(#seal)"/>
-    <path d="${blob}" fill="none" stroke="#FFD28A" stroke-opacity="0.6" stroke-width="5"/>
-    <g filter="url(#inset)"><circle cx="${SEAL.x}" cy="${SEAL.y}" r="196" fill="#B5560A"/></g>
-    <circle cx="${SEAL.x}" cy="${SEAL.y}" r="196" fill="none" stroke="#FFD28A" stroke-opacity="0.55" stroke-width="5"/>
-    <g transform="${imprintT}">
-      <path d="${imprint}" fill="#fff" filter="url(#dropS)"/>
-      <path d="${imprint}" fill="url(#wax)"/>
-      <path d="${fold}" fill="url(#amber)"/>
+    <g filter="url(#drop)"><rect x="-285" y="-190" width="570" height="380" rx="44" transform="translate(430 670) rotate(-7)" fill="#fff"/></g>
+    <rect x="-285" y="-190" width="570" height="380" rx="44" transform="translate(430 670) rotate(-7)" fill="url(#wax)"/>
+    <g transform="${CARD}" fill="#C77A1C" transform-origin="0 0">${bars}</g>
+    <g transform="${BEE}">
+      <g filter="url(#drop)"><g fill="#5E2D00">${body}</g></g>
+      <g fill="#FFF3DC" stroke="#5E2D00" stroke-width="14" stroke-linejoin="round">${wing}/></g>
+      <g fill="#FFC23A" stroke="#5E2D00" stroke-width="10" stroke-linejoin="round">${body}</g>
+      <path d="M100 -20L162 0L100 20Z" fill="#5E2D00"/>
+      <clipPath id="bc"><ellipse cx="0" cy="0" rx="112" ry="86"/></clipPath>
+      <g clip-path="url(#bc)" fill="#5E2D00"><rect x="-48" y="-100" width="44" height="200"/><rect x="38" y="-100" width="44" height="200"/></g>
+      <circle cx="-118" cy="-2" r="60" fill="#5E2D00"/>
+      <circle cx="-134" cy="-14" r="14" fill="#FFEDCC"/>
     </g>
-    <g transform="${stampT}"><g filter="url(#drop)"><g fill="#fff">${stamp}</g></g>
-      <g fill="url(#wax)">${stamp}</g>
-      <rect x="-120" y="84" width="240" height="16" rx="8" fill="#E8B878" fill-opacity="0.7"/></g>
   </g>`;
 }
 
@@ -124,10 +120,11 @@ const resPath = (n) => join(out, n);
 const files = [
   // Android adaptive icon: the launcher crops to the inner ~66%, so the mark is kept compact.
   ['ic_launcher_background.png', svg(honey(0, 0, 1024)), resPath('ic_launcher_background.png'), 1024],
-  ['ic_launcher_foreground.png', svg(mark({ scale: 0.78 })), resPath('ic_launcher_foreground.png'), 1024],
-  ['ic_launcher_monochrome.png', svg(mark({ scale: 0.78, mono: true })), resPath('ic_launcher_monochrome.png'), 1024],
-  // Splash: the mark on transparent, drawn over the solid brand background in res/values/colors.xml.
-  ['splash_icon.png', svg(mark({ scale: 0.62 })), resPath('splash_icon.png'), 1024],
+  ['ic_launcher_foreground.png', svg(mark({ scale: 0.66 })), resPath('ic_launcher_foreground.png'), 1024],
+  ['ic_launcher_monochrome.png', svg(mark({ scale: 0.66, mono: true })), resPath('ic_launcher_monochrome.png'), 1024],
+  // Splash: the full honey squircle icon, sized so its corners stay inside Android 12's circular mask
+  // (2/3 of the canvas), over the cream / dark `splash` color in res/values(-night)/colors.xml.
+  ['splash_icon.png', svg(honey(242, 242, 540, 540 * 0.225) + mark({ scale: 0.59 })), resPath('splash_icon.png'), 1024],
   // README logo: full squircle like the Ruche icon.
   ['docs/logo.png', svg(honey(inset, inset, square, square * 0.225) + mark({ scale: 0.9 })), join(docs, 'logo.png'), 1024],
   // Play Store listing: full-bleed opaque square, Play applies its own rounding.

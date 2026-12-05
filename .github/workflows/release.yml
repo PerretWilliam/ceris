@@ -46,5 +46,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk "flashcards-$TAG.apk"
-          gh release upload "$TAG" "flashcards-$TAG.apk" --clobber
+          cp app/build/outputs/apk/release/app-release.apk "Ceris-${TAG#v}.apk"
+          gh release upload "$TAG" "Ceris-${TAG#v}.apk" --clobber
+          gh release edit "$TAG" --title "Ceris ${TAG#v}"

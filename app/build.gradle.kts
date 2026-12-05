@@ -60,7 +60,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.8.0") // per-app language (AppCompatDelegate)
     implementation("androidx.navigation:navigation-compose:2.10.2")
     implementation("androidx.webkit:webkit:1.14.0") // WebViewAssetLoader: offline KaTeX assets
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     testImplementation("junit:junit:4.13.2")
 }

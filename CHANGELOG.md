@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/PerretWilliam/ceris/compare/v1.0.0...v1.0.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* show the current logo in Butine ([#45](https://github.com/PerretWilliam/ceris/issues/45)) ([42618d1](https://github.com/PerretWilliam/ceris/commit/42618d11d5ea143531a31c6e88fbc6aec15034a7))
+
 ## [1.0.0](https://github.com/PerretWilliam/ceris/compare/v0.10.0...v1.0.0) (2026-12-05)
 
 

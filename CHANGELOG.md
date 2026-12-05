@@ -6,8 +6,14 @@
 ### Features
 
 * card and bee app icon ([#39](https://github.com/PerretWilliam/ceris/issues/39)) ([1293baf](https://github.com/PerretWilliam/ceris/commit/1293bafa23411fe72a5ae802bd64d45921c88f89))
+* new icon, a cloze card whose honey blank drips ([#47](https://github.com/PerretWilliam/ceris/issues/47)) ([16333f4](https://github.com/PerretWilliam/ceris/commit/16333f4798e74a62850a8b0a0e1b71aa50880c1c))
 * rename the app to Ceris ([#37](https://github.com/PerretWilliam/ceris/issues/37)) ([49d07b4](https://github.com/PerretWilliam/ceris/commit/49d07b4ad6c450e6940f6d9d6671f31d2704ff39))
 * store-ready UI and honey (Ruche) restyle ([#35](https://github.com/PerretWilliam/ceris/issues/35)) ([023932d](https://github.com/PerretWilliam/ceris/commit/023932d1d6790fe64d90ccd099e425189bc77e7e))
+
+
+### Bug Fixes
+
+* show the current logo in Butine ([#45](https://github.com/PerretWilliam/ceris/issues/45)) ([42618d1](https://github.com/PerretWilliam/ceris/commit/42618d11d5ea143531a31c6e88fbc6aec15034a7))
 
 ## [0.10.0](https://github.com/PerretWilliam/mnemo/compare/v0.9.1...v0.10.0) (2026-11-29)
 
